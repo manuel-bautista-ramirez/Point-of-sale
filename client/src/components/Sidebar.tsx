@@ -1,0 +1,74 @@
+import { NavLink, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard, ShoppingCart, Package,
+  BarChart2, Settings, LogOut, Store, FileText, Tag, Wallet,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import './Sidebar.css';
+
+const navItems = [
+  { to: '/dashboard',  icon: LayoutDashboard, label: 'Dashboard'  },
+  { to: '/pos',        icon: ShoppingCart,    label: 'Punto de Venta' },
+  { to: '/shifts',     icon: Wallet,          label: 'Turnos de Caja' },
+  { to: '/products',   icon: Package,         label: 'Productos'  },
+  { to: '/reports',    icon: BarChart2,       label: 'Reportes'   },
+];
+
+const adminItems = [
+  { to: '/invoices',   icon: FileText, label: 'Facturación' },
+  { to: '/promotions', icon: Tag,      label: 'Promociones' },
+  { to: '/admin',      icon: Settings, label: 'Administración' },
+];
+
+export default function Sidebar() {
+  const { user, logout, isAdmin } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => { logout(); navigate('/login'); };
+
+  return (
+    <aside className="sidebar">
+      {/* Logo */}
+      <div className="sidebar-logo">
+        <div className="sidebar-logo-icon"><Store size={20} /></div>
+        <span className="sidebar-logo-text">POS System</span>
+      </div>
+
+      {/* Nav */}
+      <nav className="sidebar-nav">
+        {navItems.map(({ to, icon: Icon, label }) => (
+          <NavLink key={to} to={to} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+            <Icon size={18} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+
+        {isAdmin && (
+          <>
+            <div className="sidebar-divider" />
+            {adminItems.map(({ to, icon: Icon, label }) => (
+              <NavLink key={to} to={to} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                <Icon size={18} />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </>
+        )}
+      </nav>
+
+      {/* User */}
+      <div className="sidebar-footer">
+        <div className="sidebar-user">
+          <div className="sidebar-avatar">{user?.name?.[0]?.toUpperCase() ?? 'U'}</div>
+          <div className="sidebar-user-info">
+            <p className="sidebar-user-name">{user?.name}</p>
+            <p className="sidebar-user-role">{user?.role === 'admin' ? 'Administrador' : 'Cajero'}</p>
+          </div>
+        </div>
+        <button className="sidebar-logout" onClick={handleLogout} title="Cerrar sesión">
+          <LogOut size={16} />
+        </button>
+      </div>
+    </aside>
+  );
+}
