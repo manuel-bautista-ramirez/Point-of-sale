@@ -4,10 +4,12 @@ import {
 } from 'sequelize';
 import { sequelize } from '../config/database';
 import User from './User';
+import Location from './Location';
 
 class CashShift extends Model<InferAttributes<CashShift>, InferCreationAttributes<CashShift>> {
   declare id:              CreationOptional<number>;
   declare user_id:         ForeignKey<User['id']>;
+  declare location_id:     ForeignKey<Location['id']> | null;
   declare initialCash:     number;
   declare cashSales:       CreationOptional<number>;
   declare cardSales:       CreationOptional<number>;
@@ -27,6 +29,7 @@ CashShift.init(
   {
     id:              { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
     user_id:         { type: DataTypes.INTEGER, allowNull: false },
+    location_id:     { type: DataTypes.INTEGER, allowNull: true },
     initialCash:     { type: DataTypes.DECIMAL(10, 2), allowNull: false, field: 'initial_cash' },
     cashSales:       { type: DataTypes.DECIMAL(10, 2), defaultValue: 0, field: 'cash_sales' },
     cardSales:       { type: DataTypes.DECIMAL(10, 2), defaultValue: 0, field: 'card_sales' },
@@ -45,5 +48,6 @@ CashShift.init(
 );
 
 CashShift.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+CashShift.belongsTo(Location, { foreignKey: 'location_id', as: 'location' });
 
 export default CashShift;

@@ -1,0 +1,389 @@
+.payments-container {
+  padding: 2rem;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  min-height: 100vh;
+  color: #e0e0e0;
+}
+
+.payments-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header-title .icon {
+  font-size: 2rem;
+  color: #00d4ff;
+}
+
+.header-title h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0;
+  color: #fff;
+}
+
+.payments-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+.payment-form-card,
+.payment-status-card,
+.payment-result-card,
+.info-card {
+  background: #0f3460;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid #1a5a8f;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  padding: 1.25rem;
+  background: #0a2440;
+  border-bottom: 2px solid #00d4ff;
+}
+
+.card-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.form {
+  padding: 1.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #00d4ff;
+  font-size: 0.9rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.75rem;
+  background: #143a5c;
+  border: 1px solid #1a5a8f;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #00d4ff;
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+}
+
+.form-group input::placeholder {
+  color: #666;
+}
+
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+  color: #000;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 212, 255, 0.3);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #2a2a3e;
+  color: #e0e0e0;
+  border: 1px solid #444;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #3a3a4e;
+  border-color: #666;
+}
+
+.payment-status-content {
+  padding: 1.5rem;
+}
+
+.payment-status-content p {
+  margin-bottom: 1rem;
+  color: #e0e0e0;
+}
+
+.status-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.status-buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-success {
+  background: #10b981;
+  color: white;
+}
+
+.btn-success:hover {
+  background: #059669;
+}
+
+.btn-failure {
+  background: #ef4444;
+  color: white;
+}
+
+.btn-failure:hover {
+  background: #dc2626;
+}
+
+.btn-pending {
+  background: #f59e0b;
+  color: white;
+}
+
+.btn-pending:hover {
+  background: #d97706;
+}
+
+.payment-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  grid-column: 1 / -1;
+}
+
+.payment-result-card.success {
+  border-color: #10b981;
+}
+
+.payment-result-card.failure {
+  border-color: #ef4444;
+}
+
+.payment-result-card.pending {
+  border-color: #f59e0b;
+}
+
+.result-icon {
+  margin-bottom: 1rem;
+}
+
+.payment-result-card.success .result-icon {
+  color: #10b981;
+}
+
+.payment-result-card.failure .result-icon {
+  color: #ef4444;
+}
+
+.payment-result-card.pending .result-icon {
+  color: #f59e0b;
+}
+
+.payment-result-card h2 {
+  margin: 0 0 0.5rem 0;
+  color: #fff;
+  font-size: 1.5rem;
+}
+
+.payment-result-card p {
+  margin: 0 0 1.5rem 0;
+  color: #e0e0e0;
+}
+
+.info-content {
+  padding: 1.5rem;
+}
+
+.info-content h3 {
+  margin: 0 0 0.75rem 0;
+  color: #00d4ff;
+  font-size: 1rem;
+}
+
+.info-content ul {
+  margin: 0 0 1.5rem 0;
+  padding-left: 1.5rem;
+  color: #e0e0e0;
+}
+
+.info-content li {
+  margin-bottom: 0.5rem;
+}
+
+.info-content p {
+  margin: 0;
+  color: #e0e0e0;
+}
+
+.payment-method-selector {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.method-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 2px solid #1a5a8f;
+  border-radius: 8px;
+  background: #143a5c;
+  color: #e0e0e0;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.method-btn:hover {
+  background: #1a5a8f;
+  border-color: #00d4ff;
+}
+
+.method-btn.active {
+  background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+  border-color: #00d4ff;
+  color: #000;
+}
+
+.qr-card {
+  background: #0f3460;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid #1a5a8f;
+}
+
+.qr-content {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.qr-code {
+  background: white;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.qr-code img {
+  width: 300px;
+  height: 300px;
+  display: block;
+}
+
+.qr-content p {
+  margin-bottom: 1.5rem;
+  color: #e0e0e0;
+  font-size: 1.1rem;
+}
+
+.qr-content .status-buttons {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.qr-content .status-buttons button {
+  flex: 1;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .payments-container {
+    padding: 1rem;
+  }
+
+  .payments-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .payments-content {
+    grid-template-columns: 1fr;
+  }
+
+  .header-title h1 {
+    font-size: 1.3rem;
+  }
+
+  .payment-method-selector {
+    flex-direction: column;
+  }
+
+  .qr-code img {
+    width: 250px;
+    height: 250px;
+  }
+
+  .status-buttons {
+    flex-direction: column;
+  }
+
+  .status-buttons button {
+    width: 100%;
+  }
+}

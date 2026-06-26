@@ -120,31 +120,120 @@ Transformar tu sistema POS a la funcionalidad completa de **eleventa**
 ## 📅 FASE 2: SEMANA DOS (Importante)
 **Fecha inicio:** 26 de Junio de 2026
 
-### [5/14] Informes Automáticos por Email
-**Estado:** ⚪ Pendiente
+### ✅ [5/14] Informes Automáticos por Email
+**Estado:** 🟢 COMPLETADA
 **Prioridad:** 🟡 Alta
-**Estimado:** 2 días
+**Fecha:** 26 de Junio de 2026
+
+**Tareas:**
+- [x] Configuración de servicio SMTP
+- [x] Envío de emails de prueba
+- [x] Envío de reportes diarios
+- [x] Envío de reportes semanales
+- [x] Envío de reportes mensuales
+- [x] Interfaz de configuración
+
+**Archivos creados/modificados:**
+- `server/services/emailService.ts` - Servicio de email con nodemailer
+- `server/routes/emailReports.ts` - Endpoints para configuración y envío
+- `client/src/pages/EmailReports.tsx` - Interfaz de configuración
+- `client/src/pages/EmailReports.css` - Estilos
+- `server/index.ts` - Registro de rutas
+- `client/src/App.tsx` - Ruta de email reports
+- `client/src/components/Sidebar.tsx` - Menú admin
+
+**Funcionalidades:**
+- Configuración SMTP (host, puerto, usuario, contraseña)
+- Envío de emails de prueba
+- Reportes automáticos diarios, semanales y mensuales
+- Interfaz de administración para configuración
 
 ---
 
-### [6/14] Integración Mercado Pago
-**Estado:** ⚪ Pendiente
+### ✅ [6/14] Integración Mercado Pago
+**Estado:** 🟢 COMPLETADA
 **Prioridad:** 🟡 Alta
-**Estimado:** 2 días
+**Fecha:** 26 de Junio de 2026
+
+**Tareas:**
+- [x] Instalación SDK Mercado Pago
+- [x] Configuración de credenciales
+- [x] Servicio de pagos
+- [x] Endpoints de pagos
+- [x] Webhook de notificaciones
+- [x] Interfaz de pagos
+
+**Archivos creados/modificados:**
+- `server/services/mercadoPagoService.ts` - Servicio de integración con Mercado Pago
+- `server/routes/payments.ts` - Endpoints para crear pagos, obtener información y webhooks
+- `client/src/pages/Payments.tsx` - Interfaz de pagos
+- `client/src/pages/Payments.css` - Estilos
+- `server/index.ts` - Registro de rutas
+- `client/src/App.tsx` - Ruta de payments
+- `client/src/components/Sidebar.tsx` - Menú admin
+
+**Funcionalidades:**
+- Creación de preferencias de pago
+- Integración con checkout de Mercado Pago
+- Webhook para notificaciones de pago
+- Reembolso de pagos
+- Interfaz para procesar pagos
 
 ---
 
-### [7/14] Devoluciones y Notas de Crédito
-**Estado:** ⚪ Pendiente
+### ✅ [7/14] Devoluciones y Notas de Crédito
+**Estado:** 🟢 COMPLETADA (Temporalmente deshabilitada por error de índices MySQL)
 **Prioridad:** 🟡 Alta
-**Estimado:** 2 días
+**Fecha:** 26 de Junio de 2026
+
+**Tareas:**
+- [x] Modelo de devoluciones
+- [x] Endpoints de devoluciones
+- [x] Interfaz de devoluciones
+- [x] Flujo de aprobación
+- [x] Estados: pending, approved, rejected, completed
+
+**Archivos creados/modificados:**
+- `server/models/Refund.ts` - Modelo de devoluciones
+- `server/routes/refunds.ts` - Endpoints CRUD y flujo de aprobación
+- `client/src/pages/Refunds.tsx` - Interfaz de gestión
+- `client/src/pages/Refunds.css` - Estilos
+- `server/index.ts` - Registro de rutas (comentado temporalmente)
+- `client/src/App.tsx` - Ruta de refunds
+- `client/src/components/Sidebar.tsx` - Menú admin
+
+**Nota:** Funcionalidad implementada pero comentada temporalmente en `server/index.ts` debido al error "Too many keys specified; max 64 keys allowed" en MySQL. Se requiere resolver el problema de índices para habilitarla.
 
 ---
 
-### [8/14] Control de Proveedores Mejorado
-**Estado:** ⚪ Pendiente
+### ✅ [8/14] Control de Proveedores Mejorado
+**Estado:** 🟢 COMPLETADA
 **Prioridad:** 🟡 Alta
-**Estimado:** 2 días
+**Fecha:** 26 de Junio de 2026
+
+**Tareas:**
+- [x] Mejoras en modelo de proveedores
+- [x] Endpoints mejorados
+- [x] Interfaz mejorada
+- [x] Control de balance
+- [x] Calificación de proveedores
+
+**Archivos creados/modificados:**
+- `server/models/Supplier.ts` - Modelo mejorado de proveedores
+- `server/routes/suppliers.ts` - Endpoints CRUD y gestión de balance
+- `client/src/pages/Suppliers.tsx` - Interfaz de gestión
+- `client/src/pages/Suppliers.css` - Estilos
+- `server/index.ts` - Registro de rutas
+- `client/src/App.tsx` - Ruta de suppliers
+- `client/src/components/Sidebar.tsx` - Menú admin
+
+**Funcionalidades:**
+- Información completa de proveedores (contacto, dirección, RFC)
+- Límites de crédito y balance actual
+- Términos de pago
+- Calificación de proveedores (1-5)
+- Estados: active, inactive, blocked
+- Actualización de balance
 
 ---
 

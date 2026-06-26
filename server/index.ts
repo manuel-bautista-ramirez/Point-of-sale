@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import mysql from 'mysql2/promise';
 import { sequelize } from './config/database';
 
@@ -13,17 +14,31 @@ import userRoutes     from './routes/users';
 import invoiceRoutes   from './routes/invoices';
 import promotionRoutes from './routes/promotions';
 import shiftRoutes     from './routes/shifts';
+import emailReportRoutes from './routes/emailReports';
+// import refundRoutes   from './routes/refunds';
+import supplierRoutes from './routes/suppliers';
+import paymentRoutes  from './routes/payments';
+import paymentMethodRoutes from './routes/paymentMethods';
+import locationRoutes from './routes/locations';
 import { seedAdmin }  from './seeders/adminSeed';
+import { seedPaymentMethods } from './seeders/paymentMethodSeed';
 
 // Import models para sincronizar con BD
 import Invoice, { initializeInvoiceAssociations } from './models/Invoice';
 import Promotion, { initializePromotionAssociations } from './models/Promotion';
+// import Refund, { initializeRefundAssociations } from './models/Refund';
 import CashShift from './models/CashShift';
 import CashTransaction from './models/CashTransaction';
+import PaymentMethod from './models/PaymentMethod';
+import Location from './models/Location';
 
 const app = express();
 
-app.use(cors());
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  credentials: true,
+}));
+app.use(cookieParser());
 app.use(express.json());
 
 app.use('/api/auth',       authRoutes);
@@ -35,6 +50,12 @@ app.use('/api/users',      userRoutes);
 app.use('/api/invoices',   invoiceRoutes);
 app.use('/api/promotions', promotionRoutes);
 app.use('/api/shifts',     shiftRoutes);
+app.use('/api/email-reports', emailReportRoutes);
+// app.use('/api/refunds',    refundRoutes);
+app.use('/api/suppliers', supplierRoutes);
+app.use('/api/payments',  paymentRoutes);
+app.use('/api/payment-methods', paymentMethodRoutes);
+app.use('/api/locations', locationRoutes);
 
 app.get('/', (_req, res) => res.json({ message: '🚀 POS API operando correctamente' }));
 
@@ -54,13 +75,16 @@ try {
 
   await sequelize.authenticate();
   console.log('✅ MySQL conectado');
-  await sequelize.sync({ alter: true });
+  await sequelize.sync({ alter: false });
   console.log('✅ Modelos sincronizados');
   initializeInvoiceAssociations();
   console.log('✅ Asociaciones de facturación configuradas');
   initializePromotionAssociations();
   console.log('✅ Asociaciones de promociones configuradas');
+  // initializeRefundAssociations();
+  // console.log('✅ Asociaciones de devoluciones configuradas');
   await seedAdmin();
+  await seedPaymentMethods();
   app.listen(PORT, () => console.log(`🚀 Servidor en http://localhost:${PORT}`));
 } catch (err: any) {
   console.error('❌ Error al iniciar:', err.message);

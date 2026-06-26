@@ -19,6 +19,13 @@ interface Product {
 
 interface Category { id: number; name: string; color: string; }
 
+interface PaymentMethod {
+  id: number;
+  name: string;
+  type: 'cash' | 'card' | 'mercado_pago_qr' | 'mercado_pago_link';
+  enabled: boolean;
+}
+
 interface AppliedPromotion { id: number; name: string; amount: number; type: string; }
 
 interface DiscountInfo {
@@ -36,7 +43,8 @@ export default function POS() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [search,     setSearch]     = useState('');
   const [catFilter,  setCatFilter]  = useState<number | null>(null);
-  const [payMethod,  setPayMethod]  = useState<'cash' | 'card'>('cash');
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
+  const [payMethod,  setPayMethod]  = useState<number | null>(null);
   const [amountPaid, setAmountPaid] = useState('');
   const [checkout,   setCheckout]   = useState(false);
   const [success,    setSuccess]    = useState(false);
@@ -78,6 +86,13 @@ export default function POS() {
     api.get('/products').then(r => setProducts(r.data));
     api.get('/categories').then(r => setCategories(r.data));
     api.get('/shifts/active').then(r => setHasShift(!!r.data?.shift)).catch(() => setHasShift(false));
+    api.get('/payment-methods').then(r => {
+      const enabled = r.data.filter((m: PaymentMethod) => m.enabled);
+      setPaymentMethods(enabled);
+      if (enabled.length > 0) {
+        setPayMethod(enabled[0].id);
+      }
+    }).catch(() => setPaymentMethods([]));
   }, []);
 
   useEffect(() => {
@@ -126,11 +141,56 @@ export default function POS() {
 
   const handleCheckout = async () => {
     if (items.length === 0) return;
+    if (!payMethod) {
+      alert('Selecciona un método de pago');
+      return;
+    }
+
+    const selectedMethod = paymentMethods.find(m => m.id === payMethod);
+    if (!selectedMethod) {
+      alert('Método de pago no válido');
+      return;
+    }
+
     setLoading(true);
+
     try {
+      // Procesar según tipo de método de pago
+      if (selectedMethod.type === 'mercado_pago_qr') {
+        // Generar QR de pago
+        const { data } = await api.post('/payments/create-qr', {
+          amount: effectiveTotal,
+          description: 'Venta POS',
+          saleId: Date.now(),
+        });
+        // Mostrar QR en modal
+        setTicket({ ...data, type: 'qr', amount: effectiveTotal });
+        setSuccess(true);
+        return;
+      }
+
+      if (selectedMethod.type === 'mercado_pago_link') {
+        // Generar link de pago
+        const { data } = await api.post('/payments/create', {
+          items: items.map(i => ({
+            title: i.name,
+            unit_price: i.price,
+            quantity: i.quantity,
+          })),
+          saleId: Date.now(),
+        });
+        if (data.init_point) {
+          window.open(data.init_point, '_blank');
+          setTicket({ ...data, type: 'link', amount: effectiveTotal });
+          setSuccess(true);
+          return;
+        }
+      }
+
+      // Efectivo y tarjeta (proceso normal)
       const { data } = await api.post('/sales', {
         items: items.map(i => ({ product_id: i.id, quantity: i.quantity, unit_price: i.price })),
-        payment_method: payMethod,
+        payment_method: selectedMethod.type,
         amount_paid: parseFloat(amountPaid) || effectiveTotal,
         promo_code: appliedCode || undefined,
       });
@@ -315,17 +375,21 @@ export default function POS() {
 
             {/* Payment method */}
             <div className="pos-pay-methods">
-              <button
-                className={`pos-pay-btn ${payMethod === 'cash' ? 'active' : ''}`}
-                onClick={() => setPayMethod('cash')}
-              ><Banknote size={18} />Efectivo</button>
-              <button
-                className={`pos-pay-btn ${payMethod === 'card' ? 'active' : ''}`}
-                onClick={() => setPayMethod('card')}
-              ><CreditCard size={18} />Tarjeta</button>
+              {paymentMethods.map((method) => (
+                <button
+                  key={method.id}
+                  className={`pos-pay-btn ${payMethod === method.id ? 'active' : ''}`}
+                  onClick={() => setPayMethod(method.id)}
+                >
+                  {method.type === 'cash' && <Banknote size={18} />}
+                  {method.type === 'card' && <CreditCard size={18} />}
+                  {(method.type === 'mercado_pago_qr' || method.type === 'mercado_pago_link') && <CreditCard size={18} />}
+                  {method.name}
+                </button>
+              ))}
             </div>
 
-            {payMethod === 'cash' && (
+            {paymentMethods.find(m => m.id === payMethod)?.type === 'cash' && (
               <div className="input-group mt-4">
                 <label className="input-label">Monto recibido</label>
                 <input

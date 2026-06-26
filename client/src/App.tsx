@@ -11,6 +11,10 @@ import Admin     from './pages/Admin';
 import Invoices   from './pages/Invoices';
 import Promotions from './pages/Promotions';
 import Shifts     from './pages/Shifts';
+import EmailReports from './pages/EmailReports';
+import Refunds   from './pages/Refunds';
+import Suppliers from './pages/Suppliers';
+import PaymentMethods from './pages/PaymentMethods';
 
 function PrivateLayout() {
   const { user, loading } = useAuth();
@@ -35,6 +39,10 @@ function PrivateLayout() {
           <Route path="/shifts"     element={<Shifts />} />
           <Route path="/invoices"   element={<Invoices />} />
           <Route path="/promotions" element={<Promotions />} />
+          <Route path="/email-reports" element={<EmailReports />} />
+          <Route path="/refunds"    element={<Refunds />} />
+          <Route path="/suppliers" element={<Suppliers />} />
+          <Route path="/payment-methods" element={<PaymentMethods />} />
           <Route path="/admin"      element={<Admin />} />
           <Route path="*"          element={<Navigate to="/dashboard" replace />} />
         </Routes>

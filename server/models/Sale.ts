@@ -7,6 +7,7 @@ import User from './User';
 import Product from './Product';
 import Customer from './Customer';
 import CashShift from './CashShift';
+import Location from './Location';
 
 export type PaymentMethod = 'cash' | 'card' | 'credit';
 
@@ -25,6 +26,7 @@ class Sale extends Model<InferAttributes<Sale>, InferCreationAttributes<Sale>> {
   declare user_id:       ForeignKey<User['id']> | null;
   declare customer_id:   ForeignKey<Customer['id']> | null;
   declare shift_id:      ForeignKey<CashShift['id']> | null;
+  declare location_id:   ForeignKey<Location['id']> | null;
   declare createdAt:     CreationOptional<Date>;
   declare updatedAt:     CreationOptional<Date>;
 }
@@ -45,6 +47,7 @@ Sale.init(
     user_id:       { type: DataTypes.INTEGER, allowNull: true },
     customer_id:   { type: DataTypes.INTEGER, allowNull: true },
     shift_id:      { type: DataTypes.INTEGER, allowNull: true },
+    location_id:   { type: DataTypes.INTEGER, allowNull: true },
     createdAt:     DataTypes.DATE,
     updatedAt:     DataTypes.DATE,
   },
@@ -78,6 +81,7 @@ SaleItem.init(
 Sale.belongsTo(User,      { foreignKey: 'user_id',     as: 'user' });
 Sale.belongsTo(Customer,  { foreignKey: 'customer_id', as: 'customer' });
 Sale.belongsTo(CashShift, { foreignKey: 'shift_id',    as: 'shift' });
+Sale.belongsTo(Location,  { foreignKey: 'location_id', as: 'location' });
 Sale.hasMany(SaleItem,    { foreignKey: 'sale_id',     as: 'items' });
 
 SaleItem.belongsTo(Sale,    { foreignKey: 'sale_id' });

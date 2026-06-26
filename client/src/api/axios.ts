@@ -1,12 +1,8 @@
 import axios from 'axios';
 
-const api = axios.create({ baseURL: 'http://localhost:5000/api' });
-
-// Attach token to every request
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('pos_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
+const api = axios.create({ 
+  baseURL: 'http://localhost:5000/api',
+  withCredentials: true, // Habilitar cookies
 });
 
 // Handle 401 globally
@@ -14,7 +10,6 @@ api.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401) {
-      localStorage.removeItem('pos_token');
       localStorage.removeItem('pos_user');
       window.location.href = '/login';
     }

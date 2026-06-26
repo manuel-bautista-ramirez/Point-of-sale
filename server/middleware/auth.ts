@@ -19,7 +19,7 @@ declare global {
 }
 
 export const authenticate = (req: Request, res: Response, next: NextFunction): void => {
-  const token = req.headers['authorization']?.split(' ')[1];
+  const token = req.cookies?.token || req.headers['authorization']?.split(' ')[1];
   if (!token) {
     res.status(401).json({ error: 'Token requerido' });
     return;

@@ -25,22 +25,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem('pos_user');
-    if (stored) setUser(JSON.parse(stored));
-    setLoading(false);
+    const checkAuth = async () => {
+      try {
+        const { data } = await api.get('/auth/me');
+        setUser(data);
+        localStorage.setItem('pos_user', JSON.stringify(data));
+      } catch {
+        setUser(null);
+        localStorage.removeItem('pos_user');
+      } finally {
+        setLoading(false);
+      }
+    };
+    checkAuth();
   }, []);
 
   const login = async (email: string, password: string) => {
     const { data } = await api.post('/auth/login', { email, password });
-    localStorage.setItem('pos_token', data.token);
-    localStorage.setItem('pos_user',  JSON.stringify(data.user));
+    localStorage.setItem('pos_user', JSON.stringify(data.user));
     setUser(data.user);
   };
 
-  const logout = () => {
-    localStorage.removeItem('pos_token');
-    localStorage.removeItem('pos_user');
-    setUser(null);
+  const logout = async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+    } finally {
+      localStorage.removeItem('pos_user');
+      setUser(null);
+    }
   };
 
   return (

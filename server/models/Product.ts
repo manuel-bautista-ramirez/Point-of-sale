@@ -4,6 +4,7 @@ import {
 } from 'sequelize';
 import { sequelize } from '../config/database';
 import Category from './Category';
+import Location from './Location';
 
 class Product extends Model<InferAttributes<Product>, InferCreationAttributes<Product>> {
   declare id:          CreationOptional<number>;
@@ -15,6 +16,7 @@ class Product extends Model<InferAttributes<Product>, InferCreationAttributes<Pr
   declare barcode:     CreationOptional<string>;
   declare description: CreationOptional<string>;
   declare category_id: ForeignKey<Category['id']> | null;
+  declare location_id: ForeignKey<Location['id']> | null;
   declare active:      CreationOptional<boolean>;
   declare createdAt:   CreationOptional<Date>;
   declare updatedAt:   CreationOptional<Date>;
@@ -31,6 +33,7 @@ Product.init(
     barcode:     { type: DataTypes.STRING(50), allowNull: true },
     description: { type: DataTypes.TEXT, allowNull: true },
     category_id: { type: DataTypes.INTEGER, allowNull: true },
+    location_id: { type: DataTypes.INTEGER, allowNull: true },
     active:      { type: DataTypes.BOOLEAN, defaultValue: true },
     createdAt:   DataTypes.DATE,
     updatedAt:   DataTypes.DATE,
@@ -40,5 +43,7 @@ Product.init(
 
 Product.belongsTo(Category, { foreignKey: 'category_id', as: 'category' });
 Category.hasMany(Product, { foreignKey: 'category_id', as: 'products' });
+Product.belongsTo(Location, { foreignKey: 'location_id', as: 'location' });
+Location.hasMany(Product, { foreignKey: 'location_id', as: 'products' });
 
 export default Product;
