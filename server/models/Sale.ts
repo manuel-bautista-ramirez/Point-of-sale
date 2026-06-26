@@ -7,7 +7,7 @@ import User from './User';
 import Product from './Product';
 import Customer from './Customer';
 import CashShift from './CashShift';
-import Location from './Location';
+// import Location from './Location';
 
 export type PaymentMethod = 'cash' | 'card' | 'credit';
 
@@ -81,7 +81,7 @@ SaleItem.init(
 Sale.belongsTo(User,      { foreignKey: 'user_id',     as: 'user' });
 Sale.belongsTo(Customer,  { foreignKey: 'customer_id', as: 'customer' });
 Sale.belongsTo(CashShift, { foreignKey: 'shift_id',    as: 'shift' });
-Sale.belongsTo(Location,  { foreignKey: 'location_id', as: 'location' });
+// Sale.belongsTo(Location,  { foreignKey: 'location_id', as: 'location' });
 Sale.hasMany(SaleItem,    { foreignKey: 'sale_id',     as: 'items' });
 
 SaleItem.belongsTo(Sale,    { foreignKey: 'sale_id' });

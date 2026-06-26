@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ShoppingCart, Package,
-  BarChart2, Settings, LogOut, Store, FileText, Tag, Wallet, Mail, RefreshCw, Truck, CreditCard,
+  BarChart2, Settings, LogOut, Store, FileText, Tag, Wallet, Mail, RefreshCw, Truck, CreditCard, Shield,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './Sidebar.css';
@@ -21,6 +21,9 @@ const adminItems = [
   { to: '/refunds',    icon: RefreshCw, label: 'Devoluciones' },
   { to: '/suppliers',  icon: Truck,    label: 'Proveedores' },
   { to: '/payment-methods', icon: CreditCard, label: 'Métodos de Pago' },
+  { to: '/locations',  icon: Store,     label: 'Ubicaciones' },
+  { to: '/service-payments', icon: Wallet, label: 'Pagos de Servicios' },
+  { to: '/audit',      icon: Shield,    label: 'Auditoría' },
   { to: '/admin',      icon: Settings, label: 'Administración' },
 ];
 

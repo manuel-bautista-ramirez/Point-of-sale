@@ -5,7 +5,7 @@ import {
 } from 'recharts';
 import {
   TrendingUp, ShoppingBag, Calendar, Package, Users,
-  DollarSign, Download, Printer, AlertTriangle, BarChart2,
+  DollarSign, Download, Printer, AlertTriangle, BarChart2, MapPin,
 } from 'lucide-react';
 import api from '../api/axios';
 import { downloadCsv, printReport } from '../utils/exportReport';
@@ -15,6 +15,12 @@ const fmt = (n: number) =>
   new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n);
 
 type Tab = 'ventas' | 'productos' | 'inventario' | 'cajeros' | 'ganancias';
+
+interface Location {
+  id: number;
+  name: string;
+  is_active: boolean;
+}
 
 const TABS: { id: Tab; label: string; icon: typeof TrendingUp }[] = [
   { id: 'ventas',     label: 'Ventas',      icon: TrendingUp },
@@ -35,6 +41,8 @@ export default function Reports() {
   const [to,       setTo]       = useState('');
   const [days,     setDays]     = useState(30);
   const [loading,  setLoading]  = useState(true);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [selectedLocation, setSelectedLocation] = useState<number | null>(null);
 
   const [summary,    setSummary]    = useState<any>(null);
   const [byDay,      setByDay]      = useState<any[]>([]);
@@ -46,17 +54,27 @@ export default function Reports() {
 
   const params = dateParams(from, to, days);
 
+  useEffect(() => {
+    api.get('/locations').then(r => {
+      const active = r.data.filter((l: Location) => l.is_active);
+      setLocations(active);
+    }).catch(() => setLocations([]));
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
+      const locationParam = selectedLocation ? { location_id: selectedLocation } : {};
+      const finalParams = { ...params, ...locationParam };
+      
       const [sum, day, top, bottom, inv, cash, prof] = await Promise.all([
-        api.get('/reports/summary',    { params }),
-        api.get('/reports/sales-by-day',{ params }),
-        api.get('/reports/products',   { params: { ...params, order: 'desc', limit: 10 } }),
-        api.get('/reports/products',   { params: { ...params, order: 'asc',  limit: 10 } }),
+        api.get('/reports/summary',    { params: finalParams }),
+        api.get('/reports/sales-by-day',{ params: finalParams }),
+        api.get('/reports/products',   { params: { ...finalParams, order: 'desc', limit: 10 } }),
+        api.get('/reports/products',   { params: { ...finalParams, order: 'asc',  limit: 10 } }),
         api.get('/reports/inventory'),
-        api.get('/reports/cashiers',   { params }),
-        api.get('/reports/profit',     { params }),
+        api.get('/reports/cashiers',   { params: finalParams }),
+        api.get('/reports/profit',     { params: finalParams }),
       ]);
       setSummary(sum.data);
       setByDay(day.data);
@@ -70,7 +88,7 @@ export default function Reports() {
     } finally {
       setLoading(false);
     }
-  }, [from, to, days]);
+  }, [from, to, days, selectedLocation]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -129,6 +147,23 @@ export default function Reports() {
             </button>
           )}
         </div>
+        {locations.length > 0 && (
+          <div className="filter-location">
+            <div className="input-group">
+              <label className="input-label"><MapPin size={14} /> Ubicación</label>
+              <select
+                className="input"
+                value={selectedLocation || ''}
+                onChange={e => setSelectedLocation(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">Todas las ubicaciones</option>
+                {locations.map(loc => (
+                  <option key={loc.id} value={loc.id}>{loc.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Tabs */}

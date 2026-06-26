@@ -4,7 +4,7 @@ import {
 } from 'sequelize';
 import { sequelize } from '../config/database';
 import Category from './Category';
-import Location from './Location';
+// import Location from './Location';
 
 class Product extends Model<InferAttributes<Product>, InferCreationAttributes<Product>> {
   declare id:          CreationOptional<number>;
@@ -43,7 +43,7 @@ Product.init(
 
 Product.belongsTo(Category, { foreignKey: 'category_id', as: 'category' });
 Category.hasMany(Product, { foreignKey: 'category_id', as: 'products' });
-Product.belongsTo(Location, { foreignKey: 'location_id', as: 'location' });
-Location.hasMany(Product, { foreignKey: 'location_id', as: 'products' });
+// Product.belongsTo(Location, { foreignKey: 'location_id', as: 'location' });
+// Location.hasMany(Product, { foreignKey: 'location_id', as: 'products' });
 
 export default Product;

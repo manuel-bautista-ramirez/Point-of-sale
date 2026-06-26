@@ -14,10 +14,17 @@ interface Product {
   price:       number;
   stock:       number;
   category_id: number | null;
+  location_id: number | null;
   category:    { name: string; color: string } | null;
 }
 
 interface Category { id: number; name: string; color: string; }
+
+interface Location {
+  id: number;
+  name: string;
+  is_active: boolean;
+}
 
 interface PaymentMethod {
   id: number;
@@ -43,6 +50,8 @@ export default function POS() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [search,     setSearch]     = useState('');
   const [catFilter,  setCatFilter]  = useState<number | null>(null);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [selectedLocation, setSelectedLocation] = useState<number | null>(null);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [payMethod,  setPayMethod]  = useState<number | null>(null);
   const [amountPaid, setAmountPaid] = useState('');
@@ -93,6 +102,13 @@ export default function POS() {
         setPayMethod(enabled[0].id);
       }
     }).catch(() => setPaymentMethods([]));
+    api.get('/locations').then(r => {
+      const active = r.data.filter((l: Location) => l.is_active);
+      setLocations(active);
+      if (active.length > 0) {
+        setSelectedLocation(active[0].id);
+      }
+    }).catch(() => setLocations([]));
   }, []);
 
   useEffect(() => {
@@ -103,7 +119,8 @@ export default function POS() {
   const filtered = products.filter(p => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
     const matchCat    = catFilter ? p.category_id === catFilter : true;
-    return matchSearch && matchCat && p.stock > 0;
+    const matchLocation = selectedLocation ? (p.location_id === null || p.location_id === selectedLocation) : true;
+    return matchSearch && matchCat && matchLocation && p.stock > 0;
   }) as any[];
 
   const handleApplyPromo = async () => {
@@ -232,6 +249,19 @@ export default function POS() {
               value={search} onChange={e => setSearch(e.target.value)}
             />
           </div>
+          {locations.length > 1 && (
+            <select
+              className="input"
+              value={selectedLocation || ''}
+              onChange={e => setSelectedLocation(e.target.value ? Number(e.target.value) : null)}
+              style={{ width: '200px' }}
+            >
+              <option value="">Todas las ubicaciones</option>
+              {locations.map(loc => (
+                <option key={loc.id} value={loc.id}>{loc.name}</option>
+              ))}
+            </select>
+          )}
         </div>
 
         {/* Category filters */}
