@@ -6,6 +6,36 @@
   gap: 20px;
 }
 
+/* ─── Responsive Design for Dashboard ─────────────────────────────────────── */
+
+/* Tablets and small laptops (768px - 1023px) */
+@media (max-width: 1023px) {
+  .dashboard-charts { gap: 16px; }
+  .chart-title { font-size: 0.9rem; }
+}
+
+/* Tablets portrait (600px - 767px) */
+@media (max-width: 767px) {
+  .dashboard-charts { 
+    grid-template-columns: 1fr; 
+    gap: 12px;
+  }
+  .chart-title { font-size: 0.85rem; }
+}
+
+/* Mobile landscape (480px - 599px) */
+@media (max-width: 599px) {
+  .dashboard-charts { gap: 10px; }
+  .chart-title { font-size: 0.8rem; }
+}
+
+/* Small mobile (320px - 479px) */
+@media (max-width: 479px) {
+  .dashboard-charts { gap: 8px; }
+  .chart-title { font-size: 0.75rem; }
+}
+
+/* Legacy responsive styles */
 @media (max-width: 900px) {
   .dashboard-charts { grid-template-columns: 1fr; }
 }

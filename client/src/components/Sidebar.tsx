@@ -1,7 +1,8 @@
 import { NavLink, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import {
   LayoutDashboard, ShoppingCart, Package,
-  BarChart2, Settings, LogOut, Store, FileText, Tag, Wallet, Mail, RefreshCw, Truck, CreditCard, Shield, Users,
+  BarChart2, Settings, LogOut, Store, FileText, Tag, Wallet, Mail, RefreshCw, Truck, CreditCard, Shield, Users, Menu, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './Sidebar.css';
@@ -32,52 +33,106 @@ const adminItems = [
 export default function Sidebar() {
   const { user, logout, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
 
   const handleLogout = () => { logout(); navigate('/login'); };
+  const toggleSidebar = () => setIsOpen(!isOpen);
+  const closeSidebar = () => setIsOpen(false);
 
   return (
-    <aside className="sidebar">
-      {/* Logo */}
-      <div className="sidebar-logo">
-        <div className="sidebar-logo-icon"><Store size={20} /></div>
-        <span className="sidebar-logo-text">POS System</span>
-      </div>
+    <>
+      {/* Mobile menu button */}
+      <button 
+        className="mobile-menu-btn" 
+        onClick={toggleSidebar}
+        style={{
+          position: 'fixed',
+          top: '16px',
+          left: '16px',
+          zIndex: 1000,
+          display: 'none',
+          padding: '10px',
+          background: 'var(--accent)',
+          border: 'none',
+          borderRadius: '8px',
+          color: 'white',
+          cursor: 'pointer',
+          boxShadow: 'var(--shadow-md)'
+        }}
+      >
+        {isOpen ? <X size={20} /> : <Menu size={20} />}
+      </button>
 
-      {/* Nav */}
-      <nav className="sidebar-nav">
-        {navItems.map(({ to, icon: Icon, label }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-            <Icon size={18} />
-            <span>{label}</span>
-          </NavLink>
-        ))}
+      {/* Overlay */}
+      <div 
+        className={`sidebar-overlay ${isOpen ? 'open' : ''}`}
+        onClick={closeSidebar}
+      />
 
-        {isAdmin && (
-          <>
-            <div className="sidebar-divider" />
-            {adminItems.map(({ to, icon: Icon, label }) => (
-              <NavLink key={to} to={to} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-                <Icon size={18} />
-                <span>{label}</span>
-              </NavLink>
-            ))}
-          </>
-        )}
-      </nav>
-
-      {/* User */}
-      <div className="sidebar-footer">
-        <div className="sidebar-user">
-          <div className="sidebar-avatar">{user?.name?.[0]?.toUpperCase() ?? 'U'}</div>
-          <div className="sidebar-user-info">
-            <p className="sidebar-user-name">{user?.name}</p>
-            <p className="sidebar-user-role">{user?.role === 'admin' ? 'Administrador' : 'Cajero'}</p>
-          </div>
+      <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
+        {/* Logo */}
+        <div className="sidebar-logo">
+          <div className="sidebar-logo-icon"><Store size={20} /></div>
+          <span className="sidebar-logo-text">POS System</span>
         </div>
-        <button className="sidebar-logout" onClick={handleLogout} title="Cerrar sesión">
-          <LogOut size={16} />
-        </button>
-      </div>
-    </aside>
+
+        {/* Nav */}
+        <nav className="sidebar-nav">
+          {navItems.map(({ to, icon: Icon, label }) => (
+            <NavLink 
+              key={to} 
+              to={to} 
+              className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+              onClick={closeSidebar}
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+
+          {isAdmin && (
+            <>
+              <div className="sidebar-divider" />
+              {adminItems.map(({ to, icon: Icon, label }) => (
+                <NavLink 
+                  key={to} 
+                  to={to} 
+                  className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+                  onClick={closeSidebar}
+                >
+                  <Icon size={18} />
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </>
+          )}
+        </nav>
+
+        {/* User */}
+        <div className="sidebar-footer">
+          <div className="sidebar-user">
+            <div className="sidebar-avatar">{user?.name?.[0]?.toUpperCase() ?? 'U'}</div>
+            <div className="sidebar-user-info">
+              <p className="sidebar-user-name">{user?.name}</p>
+              <p className="sidebar-user-role">{user?.role === 'admin' ? 'Administrador' : 'Cajero'}</p>
+            </div>
+          </div>
+          <button className="sidebar-logout" onClick={handleLogout} title="Cerrar sesión">
+            <LogOut size={16} />
+          </button>
+        </div>
+      </aside>
+
+      {/* CSS for mobile menu button */}
+      <style>{`
+        @media (max-width: 767px) {
+          .mobile-menu-btn {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+          }
+        }
+      `}</style>
+    </>
   );
 }

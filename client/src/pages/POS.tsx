@@ -374,26 +374,133 @@ export default function POS() {
     };
 
     const width = config.ticketWidth === 80 ? '80mm' : '58mm';
+    const fontSize = config.ticketWidth === 80 ? '12px' : '10px';
 
-    // Crear elemento oculto para impresión
+    // Crear contenido HTML para impresión
     const printContent = `
-      <div style="font-family: Arial, sans-serif; width: ${width}; margin: 0; padding: 10px;">
-        <div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px;">
-          ${config.logo ? `<img src="${config.logo}" style="max-width: 100px; max-height: 100px; margin-bottom: 8px;" />` : ''}
-          <h2 style="margin: 0; font-size: 16px;">${config.name}</h2>
-          ${config.address ? `<p style="margin: 2px 0; font-size: 11px;">${config.address}</p>` : ''}
-          ${config.phone ? `<p style="margin: 2px 0; font-size: 11px;">Tel: ${config.phone}</p>` : ''}
-          ${config.rfc ? `<p style="margin: 2px 0; font-size: 11px;">RFC: ${config.rfc}</p>` : ''}
-          <p style="margin: 4px 0 0 0; font-size: 11px; border-top: 1px dashed #000; padding-top: 4px;">Ticket de Venta</p>
-          <p style="margin: 2px 0; font-size: 11px;">Folio: #${ticketId}</p>
-          <p style="margin: 2px 0; font-size: 11px;">Fecha: ${ticketDate}</p>
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>Ticket #${ticketId}</title>
+        <style>
+          * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+          }
+          body {
+            font-family: Arial, sans-serif;
+            font-size: ${fontSize};
+            width: ${width};
+            margin: 0;
+            padding: 10px;
+            background: white;
+            color: black;
+          }
+          .header {
+            text-align: center;
+            border-bottom: 2px dashed #000;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+          }
+          .logo {
+            max-width: 100px;
+            max-height: 100px;
+            margin-bottom: 8px;
+          }
+          .business-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 0;
+          }
+          .business-info {
+            font-size: 11px;
+            margin: 2px 0;
+          }
+          .ticket-info {
+            font-size: 11px;
+            margin: 4px 0 0 0;
+            border-top: 1px dashed #000;
+            padding-top: 4px;
+          }
+          .items {
+            border-bottom: 1px dashed #000;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+          }
+          .item {
+            margin: 6px 0;
+            border-bottom: 1px solid #ccc;
+          }
+          .item-name {
+            font-weight: bold;
+            font-size: 12px;
+          }
+          .item-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+          }
+          .totals {
+            border-bottom: 1px dashed #000;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+          }
+          .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin: 4px 0;
+          }
+          .total-row.discount {
+            color: #000;
+          }
+          .total-row.total {
+            font-size: 14px;
+            font-weight: bold;
+            margin: 8px 0 4px 0;
+            padding-top: 8px;
+            border-top: 1px solid #000;
+          }
+          .total-row.change {
+            font-weight: 600;
+          }
+          .footer {
+            text-align: center;
+            padding-top: 8px;
+            border-top: 1px dashed #000;
+          }
+          .footer p {
+            margin: 4px 0;
+            font-size: 11px;
+          }
+          @media print {
+            body {
+              width: ${width};
+              margin: 0;
+              padding: 5px;
+            }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          ${config.logo ? `<img src="${config.logo}" class="logo" />` : ''}
+          <h2 class="business-name">${config.name}</h2>
+          ${config.address ? `<p class="business-info">${config.address}</p>` : ''}
+          ${config.phone ? `<p class="business-info">Tel: ${config.phone}</p>` : ''}
+          ${config.rfc ? `<p class="business-info">RFC: ${config.rfc}</p>` : ''}
+          <p class="ticket-info">Ticket de Venta</p>
+          <p class="ticket-info">Folio: #${ticketId}</p>
+          <p class="ticket-info">Fecha: ${ticketDate}</p>
         </div>
         
-        <div style="border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 10px;">
+        <div class="items">
           ${ticketItems.map((item: any) => `
-            <div style="margin: 6px 0; border-bottom: 1px solid #ccc;">
-              <div style="font-weight: bold; font-size: 12px;">${item.name ?? 'Producto'}</div>
-              <div style="display: flex; justify-content: space-between; font-size: 11px;">
+            <div class="item">
+              <div class="item-name">${item.name ?? 'Producto'}</div>
+              <div class="item-details">
                 <span>${item.quantity ?? 1} x ${fmt(item.unit_price ?? 0)}</span>
                 <span>${fmt((item.quantity ?? 1) * (item.unit_price ?? 0))}</span>
               </div>
@@ -401,46 +508,73 @@ export default function POS() {
           `).join('')}
         </div>
         
-        <div style="border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 10px;">
-          <div style="display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0;">
+        <div class="totals">
+          <div class="total-row">
             <span>Subtotal</span>
             <span>${fmt(ticketSubtotal)}</span>
           </div>
           ${ticketDiscount > 0 ? `
-            <div style="display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0; color: #4ade80;">
+            <div class="total-row discount">
               <span>Descuento</span>
               <span>-${fmt(ticketDiscount)}</span>
             </div>
           ` : ''}
-          <div style="display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0;">
+          <div class="total-row">
             <span>IVA (16%)</span>
             <span>${fmt(ticketTax)}</span>
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin: 8px 0 4px 0; padding-top: 8px; border-top: 1px solid #000;">
+          <div class="total-row total">
             <span>Total</span>
             <span>${fmt(ticketTotal)}</span>
           </div>
           ${ticketChange > 0 ? `
-            <div style="display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0; color: var(--accent); font-weight: 600;">
+            <div class="total-row change">
               <span>Cambio</span>
               <span>${fmt(ticketChange)}</span>
             </div>
           ` : ''}
         </div>
         
-        <div style="text-align: center; padding-top: 8px; border-top: 1px dashed #000;">
-          <p style="margin: 4px 0; font-size: 11px;">Método de pago: ${ticketPaymentMethod}</p>
-          <p style="margin: 4px 0; font-size: 11px;">${config.ticketFooter}</p>
+        <div class="footer">
+          <p>Método de pago: ${ticketPaymentMethod}</p>
+          <p>${config.ticketFooter}</p>
         </div>
-      </div>
+      </body>
+      </html>
     `;
 
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      printWindow.document.write(printContent);
-      printWindow.document.close();
-      printWindow.print();
-      printWindow.close();
+    // Usar iframe oculto para imprimir
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'absolute';
+    iframe.style.left = '-9999px';
+    iframe.style.top = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.visibility = 'hidden';
+    document.body.appendChild(iframe);
+
+    const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+    if (iframeDoc) {
+      iframeDoc.open();
+      iframeDoc.write(printContent);
+      iframeDoc.close();
+
+      // Esperar a que el contenido se cargue y luego imprimir
+      iframe.onload = function() {
+        iframe.contentWindow?.print();
+        // Remover iframe después de imprimir
+        setTimeout(() => {
+          document.body.removeChild(iframe);
+        }, 1000);
+      };
+
+      // Fallback si onload no se dispara
+      setTimeout(() => {
+        iframe.contentWindow?.print();
+        setTimeout(() => {
+          document.body.removeChild(iframe);
+        }, 1000);
+      }, 500);
     }
   };
 

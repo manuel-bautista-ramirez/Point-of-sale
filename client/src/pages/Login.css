@@ -98,3 +98,74 @@
   color: var(--text-muted);
 }
 .login-hint strong { color: var(--text-secondary); }
+
+/* ─── Responsive Design for Login ─────────────────────────────────────────── */
+
+/* Tablets and small laptops (768px - 1023px) */
+@media (max-width: 1023px) {
+  .login-card { padding: 40px 32px; max-width: 380px; }
+  .login-logo-icon { width: 48px; height: 48px; }
+  .login-logo-text { font-size: 1.3rem; }
+  .login-welcome { font-size: 1.1rem; }
+  .login-sub { font-size: 0.85rem; }
+  
+  .blob-1 { width: 400px; height: 400px; }
+  .blob-2 { width: 350px; height: 350px; }
+}
+
+/* Tablets portrait (600px - 767px) */
+@media (max-width: 767px) {
+  .login-page { padding: 16px; }
+  .login-card { padding: 32px 24px; max-width: 100%; }
+  .login-logo { margin-bottom: 20px; }
+  .login-logo-icon { width: 44px; height: 44px; }
+  .login-logo-text { font-size: 1.2rem; }
+  .login-welcome { font-size: 1rem; }
+  .login-sub { font-size: 0.8rem; margin-bottom: 20px; }
+  
+  .login-form { gap: 16px; }
+  .login-error { padding: 8px 12px; font-size: 0.8rem; }
+  
+  .blob-1 { width: 300px; height: 300px; top: -100px; left: -100px; }
+  .blob-2 { width: 250px; height: 250px; bottom: -80px; right: -80px; }
+}
+
+/* Mobile landscape (480px - 599px) */
+@media (max-width: 599px) {
+  .login-page { padding: 12px; }
+  .login-card { padding: 28px 20px; }
+  .login-logo { gap: 10px; margin-bottom: 16px; }
+  .login-logo-icon { width: 40px; height: 40px; }
+  .login-logo-text { font-size: 1.1rem; }
+  .login-welcome { font-size: 0.95rem; }
+  .login-sub { font-size: 0.78rem; margin-bottom: 16px; }
+  
+  .login-form { gap: 14px; }
+  .login-error { padding: 8px 10px; font-size: 0.75rem; margin-bottom: 16px; }
+  
+  .login-hint { font-size: 0.72rem; margin-top: 16px; }
+  
+  .blob-1 { width: 250px; height: 250px; top: -80px; left: -80px; }
+  .blob-2 { width: 200px; height: 200px; bottom: -60px; right: -60px; }
+}
+
+/* Small mobile (320px - 479px) */
+@media (max-width: 479px) {
+  .login-page { padding: 10px; }
+  .login-card { padding: 24px 16px; }
+  .login-logo { gap: 8px; margin-bottom: 14px; }
+  .login-logo-icon { width: 36px; height: 36px; }
+  .login-logo-text { font-size: 1rem; }
+  .login-welcome { font-size: 0.9rem; }
+  .login-sub { font-size: 0.75rem; margin-bottom: 14px; }
+  
+  .login-form { gap: 12px; }
+  .login-error { padding: 6px 8px; font-size: 0.7rem; margin-bottom: 14px; }
+  
+  .login-btn { padding: 10px; font-size: 0.85rem; }
+  
+  .login-hint { font-size: 0.68rem; margin-top: 14px; }
+  
+  .blob-1 { width: 200px; height: 200px; top: -60px; left: -60px; }
+  .blob-2 { width: 180px; height: 180px; bottom: -50px; right: -50px; }
+}

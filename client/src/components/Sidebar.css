@@ -112,3 +112,86 @@
   display: flex; align-items: center;
 }
 .sidebar-logout:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+/* ─── Responsive Design for Sidebar ─────────────────────────────────────────── */
+
+/* Tablets and small laptops (768px - 1023px) */
+@media (max-width: 1023px) {
+  .sidebar { width: 200px; }
+  .sidebar-logo { padding: 16px 16px 12px; }
+  .sidebar-logo-icon { width: 34px; height: 34px; }
+  .sidebar-logo-text { font-size: 0.9rem; }
+  
+  .sidebar-nav { padding: 12px 8px; }
+  .sidebar-link { padding: 8px 10px; font-size: 0.8rem; gap: 8px; }
+  
+  .sidebar-footer { padding: 12px; }
+  .sidebar-avatar { width: 30px; height: 30px; font-size: 0.8rem; }
+  .sidebar-user-name { font-size: 0.75rem; }
+  .sidebar-user-role { font-size: 0.68rem; }
+  .sidebar-logout { padding: 6px; }
+}
+
+/* Tablets portrait (600px - 767px) */
+@media (max-width: 767px) {
+  .sidebar { 
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  
+  .sidebar.open { transform: translateX(0); }
+  
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 99;
+  }
+  
+  .sidebar-overlay.open { display: block; }
+  
+  .sidebar-logo { padding: 16px; }
+  .sidebar-logo-text { font-size: 0.85rem; }
+  
+  .sidebar-nav { padding: 12px; }
+  .sidebar-link { padding: 12px; font-size: 0.85rem; }
+  
+  .sidebar-footer { padding: 12px; }
+  .sidebar-user-name { font-size: 0.72rem; }
+  .sidebar-user-role { font-size: 0.65rem; }
+}
+
+/* Mobile landscape (480px - 599px) */
+@media (max-width: 599px) {
+  .sidebar-logo { padding: 12px; }
+  .sidebar-logo-icon { width: 32px; height: 32px; }
+  .sidebar-logo-text { font-size: 0.8rem; }
+  
+  .sidebar-nav { padding: 8px; }
+  .sidebar-link { padding: 10px; font-size: 0.8rem; gap: 8px; }
+  
+  .sidebar-footer { padding: 10px; }
+  .sidebar-avatar { width: 28px; height: 28px; font-size: 0.75rem; }
+  .sidebar-user-name { font-size: 0.7rem; }
+  .sidebar-user-role { font-size: 0.62rem; }
+  .sidebar-logout { padding: 5px; }
+}
+
+/* Small mobile (320px - 479px) */
+@media (max-width: 479px) {
+  .sidebar { width: 100%; max-width: 280px; }
+  
+  .sidebar-logo { padding: 10px; }
+  .sidebar-logo-icon { width: 30px; height: 30px; }
+  .sidebar-logo-text { font-size: 0.75rem; }
+  
+  .sidebar-nav { padding: 8px; }
+  .sidebar-link { padding: 8px; font-size: 0.75rem; gap: 6px; }
+  
+  .sidebar-footer { padding: 8px; }
+  .sidebar-avatar { width: 26px; height: 26px; font-size: 0.7rem; }
+  .sidebar-user-name { font-size: 0.65rem; }
+  .sidebar-user-role { font-size: 0.6rem; }
+  .sidebar-logout { padding: 4px; }
+}
