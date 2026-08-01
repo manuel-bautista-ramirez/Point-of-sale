@@ -1,5 +1,5 @@
 import {
-  createContext, useContext, useState, useEffect, ReactNode,
+  createContext, useContext, useState, useEffect, useMemo, useCallback, ReactNode,
 } from 'react';
 import api from '../api/axios';
 
@@ -24,29 +24,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user,    setUser]    = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const { data } = await api.get('/auth/me');
+  const checkAuth = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const { data } = await api.get('/auth/me', { signal });
+      if (!signal?.aborted) {
         setUser(data);
         localStorage.setItem('pos_user', JSON.stringify(data));
-      } catch {
-        setUser(null);
-        localStorage.removeItem('pos_user');
-      } finally {
+      }
+    } catch (err: any) {
+      if (err.name === 'AbortError' || signal?.aborted) return;
+      console.error('Error checking auth:', err);
+      setUser(null);
+      localStorage.removeItem('pos_user');
+    } finally {
+      if (!signal?.aborted) {
         setLoading(false);
       }
-    };
-    checkAuth();
+    }
   }, []);
 
-  const login = async (email: string, password: string) => {
+  useEffect(() => {
+    const abortController = new AbortController();
+    checkAuth(abortController.signal);
+    return () => abortController.abort();
+  }, [checkAuth]);
+
+  const login = useCallback(async (email: string, password: string) => {
     const { data } = await api.post('/auth/login', { email, password });
     localStorage.setItem('pos_user', JSON.stringify(data.user));
     setUser(data.user);
-  };
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await api.post('/auth/logout');
     } catch (error) {
@@ -55,10 +64,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem('pos_user');
       setUser(null);
     }
-  };
+  }, []);
+
+  const value = useMemo(() => ({
+    user,
+    loading,
+    login,
+    logout,
+    isAdmin: user?.role === 'admin',
+  }), [user, loading]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, isAdmin: user?.role === 'admin' }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

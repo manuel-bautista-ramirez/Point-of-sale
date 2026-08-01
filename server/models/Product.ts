@@ -4,7 +4,7 @@ import {
 } from 'sequelize';
 import { sequelize } from '../config/database';
 import Category from './Category';
-// import Location from './Location';
+import Location from './Location';
 
 class Product extends Model<InferAttributes<Product>, InferCreationAttributes<Product>> {
   declare id:          CreationOptional<number>;
@@ -18,6 +18,8 @@ class Product extends Model<InferAttributes<Product>, InferCreationAttributes<Pr
   declare category_id: ForeignKey<Category['id']> | null;
   declare location_id: ForeignKey<Location['id']> | null;
   declare active:      CreationOptional<boolean>;
+  declare isBulk:      CreationOptional<boolean>;
+  declare unit:        CreationOptional<string>;
   declare createdAt:   CreationOptional<Date>;
   declare updatedAt:   CreationOptional<Date>;
 }
@@ -35,6 +37,8 @@ Product.init(
     category_id: { type: DataTypes.INTEGER, allowNull: true },
     location_id: { type: DataTypes.INTEGER, allowNull: true },
     active:      { type: DataTypes.BOOLEAN, defaultValue: true },
+    isBulk:      { type: DataTypes.BOOLEAN, defaultValue: false, field: 'is_bulk' },
+    unit:        { type: DataTypes.STRING(20), defaultValue: 'pieza' },
     createdAt:   DataTypes.DATE,
     updatedAt:   DataTypes.DATE,
   },

@@ -18,6 +18,8 @@ import PaymentMethods from './pages/PaymentMethods';
 import Locations from './pages/Locations';
 import ServicePayments from './pages/ServicePayments';
 import AuditLogs from './pages/AuditLogs';
+import Customers from './pages/Customers';
+import { useMemo } from 'react';
 
 function PrivateLayout() {
   const { user, loading } = useAuth();
@@ -49,6 +51,7 @@ function PrivateLayout() {
           <Route path="/locations" element={<Locations />} />
           <Route path="/service-payments" element={<ServicePayments />} />
           <Route path="/audit" element={<AuditLogs />} />
+          <Route path="/customers" element={<Customers />} />
           <Route path="/admin"      element={<Admin />} />
           <Route path="*"          element={<Navigate to="/dashboard" replace />} />
         </Routes>
@@ -73,6 +76,13 @@ export default function App() {
 }
 
 function LoginGuard() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  
+  if (loading) return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+      <span className="spinner" style={{ width: 40, height: 40, borderWidth: 3 }} />
+    </div>
+  );
+  
   return user ? <Navigate to="/dashboard" replace /> : <Login />;
 }

@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ShoppingCart, Package,
-  BarChart2, Settings, LogOut, Store, FileText, Tag, Wallet, Mail, RefreshCw, Truck, CreditCard, Shield,
+  BarChart2, Settings, LogOut, Store, FileText, Tag, Wallet, Mail, RefreshCw, Truck, CreditCard, Shield, Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './Sidebar.css';
@@ -15,6 +15,7 @@ const navItems = [
 ];
 
 const adminItems = [
+  { to: '/customers',  icon: Users,     label: 'Clientes' },
   { to: '/invoices',   icon: FileText, label: 'Facturación' },
   { to: '/promotions', icon: Tag,      label: 'Promociones' },
   { to: '/email-reports', icon: Mail, label: 'Email Reports' },

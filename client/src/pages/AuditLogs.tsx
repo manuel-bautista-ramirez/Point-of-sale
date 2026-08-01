@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Shield, Search, Filter, Calendar, User, Activity, CheckCircle, XCircle, Download } from 'lucide-react';
 import api from '../api/axios';
 import './AuditLogs.css';
@@ -48,7 +48,7 @@ export default function AuditLogs() {
   useEffect(() => {
     loadLogs();
     loadStats();
-  }, [page, filters]);
+  }, [page, filters.action, filters.entity, filters.user_id, filters.start_date, filters.end_date]);
 
   const loadLogs = async () => {
     try {

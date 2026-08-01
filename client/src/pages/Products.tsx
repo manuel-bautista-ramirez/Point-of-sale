@@ -14,6 +14,8 @@ interface Product {
   minStock:    number;
   barcode:     string;
   active:      boolean;
+  isBulk:      boolean;
+  unit:        string;
   category:    Category | null;
   category_id: number | null;
 }
@@ -21,7 +23,7 @@ interface Product {
 const fmt = (n: number) =>
   new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n);
 
-const emptyForm = { name: '', price: '', cost: '', stock: '', minStock: '5', barcode: '', description: '', category_id: '' };
+const emptyForm = { name: '', price: '', cost: '', stock: '', minStock: '5', barcode: '', description: '', category_id: '', isBulk: false, unit: 'pieza' };
 
 export default function Products() {
   const { isAdmin } = useAuth();
@@ -51,14 +53,33 @@ export default function Products() {
   const openCreate = () => { setEditing(null); setForm(emptyForm); setShowModal(true); };
   const openEdit   = (p: Product) => {
     setEditing(p);
-    setForm({ name: p.name, price: String(p.price), cost: String(p.cost ?? 0), stock: String(p.stock), minStock: String(p.minStock), barcode: p.barcode, description: '', category_id: String(p.category_id ?? '') });
+    setForm({ 
+      name: p.name, 
+      price: String(p.price), 
+      cost: String(p.cost ?? 0), 
+      stock: String(p.stock), 
+      minStock: String(p.minStock), 
+      barcode: p.barcode, 
+      description: '', 
+      category_id: String(p.category_id ?? ''),
+      isBulk: p.isBulk,
+      unit: p.unit
+    });
     setShowModal(true);
   };
 
   const handleSave = async () => {
     setSaving(true);
     try {
-      const payload = { ...form, price: parseFloat(form.price), cost: parseFloat(form.cost) || 0, stock: parseInt(form.stock), minStock: parseInt(form.minStock) };
+      const payload = { 
+        ...form, 
+        price: parseFloat(form.price), 
+        cost: parseFloat(form.cost) || 0, 
+        stock: parseInt(form.stock), 
+        minStock: parseInt(form.minStock),
+        isBulk: form.isBulk,
+        unit: form.unit
+      };
       if (editing) await api.put(`/products/${editing.id}`, payload);
       else          await api.post('/products', payload);
       setShowModal(false);
@@ -201,6 +222,24 @@ export default function Products() {
                   {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
+              <div className="input-group">
+                <label className="input-label">Venta a granel</label>
+                <select id="product-is-bulk" className="input" value={form.isBulk.toString()} onChange={e => setForm({ ...form, isBulk: e.target.value === 'true' })}>
+                  <option value="false">No (por unidad)</option>
+                  <option value="true">Sí (por peso)</option>
+                </select>
+              </div>
+              {form.isBulk && (
+                <div className="input-group">
+                  <label className="input-label">Unidad de medida</label>
+                  <select id="product-unit" className="input" value={form.unit} onChange={e => setForm({ ...form, unit: e.target.value })}>
+                    <option value="kg">Kilogramos (kg)</option>
+                    <option value="g">Gramos (g)</option>
+                    <option value="lb">Libras (lb)</option>
+                    <option value="oz">Onzas (oz)</option>
+                  </select>
+                </div>
+              )}
             </div>
             <div className="flex gap-3 mt-6">
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setShowModal(false)}>Cancelar</button>

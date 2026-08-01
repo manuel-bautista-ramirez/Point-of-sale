@@ -68,33 +68,124 @@ app.get('/', (_req, res) => res.json({ message: '🚀 POS API operando correctam
 
 const PORT = Number(process.env.PORT ?? 5000);
 
-try {
-  // Ensure MySQL database exists
-  const connection = await mysql.createConnection({
-    host:     process.env.DB_HOST ?? 'localhost',
-    port:     Number(process.env.DB_PORT ?? 3306),
-    user:     process.env.DB_USER ?? 'root',
-    password: process.env.DB_PASS ?? '',
-  });
-  await connection.query(`CREATE DATABASE IF NOT EXISTS \`${process.env.DB_NAME ?? 'pos_db'}\`;`);
-  await connection.end();
-  console.log('✅ Base de datos asegurada');
-
-  await sequelize.authenticate();
-  console.log('✅ MySQL conectado');
-  await sequelize.sync({ alter: false });
-  console.log('✅ Modelos sincronizados');
-  initializeInvoiceAssociations();
-  console.log('✅ Asociaciones de facturación configuradas');
-  initializePromotionAssociations();
-  console.log('✅ Asociaciones de promociones configuradas');
-  initializeRefundAssociations();
-  console.log('✅ Asociaciones de devoluciones configuradas');
-  await seedAdmin();
-  await seedPaymentMethods();
-  await seedCatalog();
-  app.listen(PORT, () => console.log(`🚀 Servidor en http://localhost:${PORT}`));
-} catch (err: any) {
-  console.error('❌ Error al iniciar:', err.message);
-  process.exit(1);
+// Función para validar conexión a MySQL con reintentos
+async function connectToMySQLWithRetry(maxRetries = 6, retryInterval = 10000): Promise<void> {
+  const dbHost = process.env.DB_HOST ?? 'localhost';
+  const dbPort = Number(process.env.DB_PORT ?? 3306);
+  const dbUser = process.env.DB_USER ?? 'root';
+  const dbName = process.env.DB_NAME ?? 'pos_db';
+  
+  console.log('🔍 Iniciando validación de conexión a MySQL...');
+  console.log(`   Host: ${dbHost}:${dbPort}`);
+  console.log(`   Usuario: ${dbUser}`);
+  console.log(`   Base de datos: ${dbName}`);
+  
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      console.log(`\n⏳ Intento ${attempt}/${maxRetries} de conexión a MySQL...`);
+      
+      // Intentar conexión básica a MySQL
+      const connection = await mysql.createConnection({
+        host: dbHost,
+        port: dbPort,
+        user: dbUser,
+        password: process.env.DB_PASS ?? '',
+        connectTimeout: 5000,
+      });
+      console.log('✅ Conexión básica a MySQL exitosa');
+      
+      // Verificar si la base de datos existe
+      const [databases] = await connection.query('SHOW DATABASES');
+      const dbExists = Array.isArray(databases) && 
+        databases.some((db: any) => db.Database === dbName);
+      
+      if (!dbExists) {
+        console.log(`📦 Base de datos "${dbName}" no existe. Creando...`);
+        await connection.query(`CREATE DATABASE \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`);
+        console.log(`✅ Base de datos "${dbName}" creada exitosamente`);
+      } else {
+        console.log(`✅ Base de datos "${dbName}" ya existe`);
+      }
+      
+      await connection.end();
+      
+      // Intentar conexión con Sequelize
+      console.log('🔗 Conectando con Sequelize...');
+      await sequelize.authenticate();
+      console.log('✅ Sequelize conectado exitosamente');
+      
+      // Sincronizar modelos
+      console.log('🔄 Sincronizando modelos...');
+      await sequelize.sync({ alter: false });
+      console.log('✅ Modelos sincronizados');
+      
+      return; // Conexión exitosa
+      
+    } catch (err: any) {
+      console.error(`❌ Intento ${attempt}/${maxRetries} falló: ${err.message}`);
+      
+      if (err.code === 'ECONNREFUSED') {
+        console.error('   ❌ MySQL no está corriendo o no es accesible');
+        console.error('   💡 Solución: Inicia el servicio MySQL');
+      } else if (err.code === 'ER_ACCESS_DENIED_ERROR') {
+        console.error('   ❌ Credenciales de MySQL incorrectas');
+        console.error('   💡 Solución: Verifica DB_USER y DB_PASS en .env');
+      } else if (err.code === 'ETIMEDOUT') {
+        console.error('   ❌ Timeout de conexión a MySQL');
+        console.error('   💡 Solución: Verifica que MySQL esté corriendo y el host sea correcto');
+      } else if (err.code === 'ENOTFOUND') {
+        console.error('   ❌ Host de MySQL no encontrado');
+        console.error('   💡 Solución: Verifica DB_HOST en .env');
+      } else {
+        console.error(`   ❌ Error: ${err.code || 'DESCONOCIDO'}`);
+      }
+      
+      if (attempt < maxRetries) {
+        console.log(`⏰ Reintentando en ${retryInterval / 1000} segundos...`);
+        await new Promise(resolve => setTimeout(resolve, retryInterval));
+      }
+    }
+  }
+  
+  throw new Error(`❌ No se pudo conectar a MySQL después de ${maxRetries} intentos`);
 }
+
+// Función principal de inicio
+async function startServer() {
+  try {
+    // Conectar a MySQL con reintentos
+    await connectToMySQLWithRetry();
+    
+    // Configurar asociaciones
+    initializeInvoiceAssociations();
+    console.log('✅ Asociaciones de facturación configuradas');
+    initializePromotionAssociations();
+    console.log('✅ Asociaciones de promociones configuradas');
+    initializeRefundAssociations();
+    console.log('✅ Asociaciones de devoluciones configuradas');
+    
+    // Seeders
+    await seedAdmin();
+    await seedPaymentMethods();
+    await seedCatalog();
+    
+    // Iniciar servidor
+    app.listen(PORT, () => {
+      console.log(`\n🚀 Servidor iniciado exitosamente en http://localhost:${PORT}`);
+      console.log('✅ Sistema POS listo para usar\n');
+    });
+    
+  } catch (err: any) {
+    console.error('\n❌ Error fatal al iniciar el servidor:');
+    console.error(`   ${err.message}`);
+    console.error('\n📋 Checklist de solución de problemas:');
+    console.error('   1. Verifica que MySQL esté corriendo');
+    console.error('   2. Verifica las credenciales en server/.env');
+    console.error('   3. Verifica que el puerto 3306 esté disponible');
+    console.error('   4. Verifica que el usuario de MySQL tenga permisos\n');
+    process.exit(1);
+  }
+}
+
+// Iniciar servidor
+startServer();
