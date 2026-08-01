@@ -32,12 +32,16 @@ class MercadoPagoService {
 
   private getHeaders() {
     if (!this.accessToken) {
-      throw new Error('MERCADO_PAGO_ACCESS_TOKEN no configurado. Agrega esta variable de entorno en server/.env');
+      throw new Error('MERCADO_PAGO_ACCESS_TOKEN no configurado. La funcionalidad de pagos MercadoPago no está disponible.');
     }
     return {
       'Authorization': `Bearer ${this.accessToken}`,
       'Content-Type': 'application/json',
     };
+  }
+
+  isConfigured(): boolean {
+    return this.accessToken !== null;
   }
 
   async createPreference(items: PaymentPreference[], externalReference: string) {

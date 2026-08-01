@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Plus, Search, Edit2, Trash2, Package, AlertTriangle } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Package, AlertTriangle, Upload, Download, Database } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
 interface Category { id: number; name: string; color: string; }
+interface CatalogProduct { id: string; name: string; barcode: string; price: number; category: string; description: string; }
 
 interface Product {
   id:          number;
@@ -35,6 +36,11 @@ export default function Products() {
   const [editing,    setEditing]    = useState<Product | null>(null);
   const [form,       setForm]       = useState(emptyForm);
   const [saving,     setSaving]     = useState(false);
+  const [importing,  setImporting]  = useState(false);
+  const [showCatalogModal, setShowCatalogModal] = useState(false);
+  const [catalogSearch, setCatalogSearch] = useState('');
+  const [catalogResults, setCatalogResults] = useState<CatalogProduct[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -97,6 +103,47 @@ export default function Products() {
     load();
   };
 
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImporting(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const { data } = await api.post('/products/import', formData);
+      alert(`Importados ${data.imported} de ${data.total} productos`);
+      if (data.errors?.length) alert('Errores: ' + data.errors.join(', '));
+      load();
+    } catch (err: any) {
+      alert(err.response?.data?.error ?? 'Error al importar');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleCatalogSearch = async () => {
+    setCatalogLoading(true);
+    try {
+      const { data } = await api.get('/catalog/search', { params: { q: catalogSearch } });
+      setCatalogResults(data);
+    } catch (err: any) {
+      alert(err.response?.data?.error ?? 'Error al buscar en catálogo');
+    } finally {
+      setCatalogLoading(false);
+    }
+  };
+
+  const handleCatalogImport = async (catalogId: string) => {
+    try {
+      await api.post('/catalog/import', { catalogId });
+      alert('Producto importado exitosamente');
+      setShowCatalogModal(false);
+      load();
+    } catch (err: any) {
+      alert(err.response?.data?.error ?? 'Error al importar producto');
+    }
+  };
+
   const stockStatus = (p: Product) => {
     if (p.stock === 0)           return <span className="badge badge-danger">Sin stock</span>;
     if (p.stock <= p.minStock)   return <span className="badge badge-warning"><AlertTriangle size={10} /> Bajo</span>;
@@ -111,9 +158,18 @@ export default function Products() {
           <p className="page-subtitle">{products.length} productos registrados</p>
         </div>
         {isAdmin && (
-          <button id="add-product-btn" className="btn btn-primary" onClick={openCreate}>
-            <Plus size={16} /> Nuevo producto
-          </button>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <label className="btn btn-secondary" style={{ cursor: importing ? 'not-allowed' : 'pointer' }}>
+              {importing ? <span className="spinner" style={{ width: 16, height: 16 }} /> : <><Upload size={16} /> Importar Excel</>}
+              <input type="file" accept=".xlsx,.xls" onChange={handleImport} disabled={importing} hidden />
+            </label>
+            <button className="btn btn-secondary" onClick={() => setShowCatalogModal(true)}>
+              <Database size={16} /> Catálogo
+            </button>
+            <button id="add-product-btn" className="btn btn-primary" onClick={openCreate}>
+              <Plus size={16} /> Nuevo producto
+            </button>
+          </div>
         )}
       </div>
 
@@ -246,6 +302,70 @@ export default function Products() {
               <button id="save-product-btn" className="btn btn-primary" style={{ flex: 2, justifyContent: 'center' }} onClick={handleSave} disabled={saving}>
                 {saving ? <span className="spinner" /> : (editing ? 'Guardar cambios' : 'Crear producto')}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Catalog Modal */}
+      {showCatalogModal && (
+        <div className="modal-overlay" onClick={() => setShowCatalogModal(false)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <h2 className="modal-title">Catálogo Masivo de Productos</h2>
+            <div className="input-group mb-4">
+              <label className="input-label">Buscar producto</label>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  className="input"
+                  value={catalogSearch}
+                  onChange={e => setCatalogSearch(e.target.value)}
+                  placeholder="Nombre, código de barras o categoría"
+                  onKeyDown={e => e.key === 'Enter' && handleCatalogSearch()}
+                />
+                <button className="btn btn-primary" onClick={handleCatalogSearch} disabled={catalogLoading}>
+                  {catalogLoading ? <span className="spinner" /> : <Search size={16} />}
+                </button>
+              </div>
+            </div>
+
+            <div style={{ maxHeight: 300, overflowY: 'auto' }}>
+              {catalogResults.length === 0 ? (
+                <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 20 }}>
+                  {catalogLoading ? 'Buscando...' : 'No hay resultados. Realiza una búsqueda.'}
+                </p>
+              ) : (
+                catalogResults.map(product => (
+                  <div key={product.id} style={{ 
+                    padding: 12, 
+                    border: '1px solid var(--border)', 
+                    borderRadius: 8, 
+                    marginBottom: 8,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                  }}>
+                    <div>
+                      <div style={{ fontWeight: 600 }}>{product.name}</div>
+                      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                        {product.barcode} • {product.category}
+                      </div>
+                      <div style={{ fontSize: '0.85rem' }}>
+                        {fmt(product.price)}
+                      </div>
+                    </div>
+                    <button 
+                      className="btn btn-sm btn-primary"
+                      onClick={() => handleCatalogImport(product.id)}
+                    >
+                      Importar
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setShowCatalogModal(false)}>Cerrar</button>
             </div>
           </div>
         </div>

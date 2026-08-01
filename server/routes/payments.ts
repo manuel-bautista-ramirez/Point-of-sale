@@ -4,6 +4,15 @@ import mercadoPagoService from '../services/mercadoPagoService';
 
 const router = Router();
 
+// Helper function to check if MercadoPago is configured
+const checkMercadoPagoConfig = (res: Response): boolean => {
+  if (!mercadoPagoService.isConfigured()) {
+    res.status(503).json({ error: 'MercadoPago no está configurado. Contacta al administrador.' });
+    return false;
+  }
+  return true;
+};
+
 interface CreatePaymentBody {
   items: Array<{
     title: string;
@@ -21,6 +30,8 @@ interface CreateQRBody {
 
 // POST /api/payments/create - crear preferencia de pago
 router.post('/create', authenticate, async (req: Request, res: Response): Promise<void> => {
+  if (!checkMercadoPagoConfig(res)) return;
+
   try {
     const body = req.body as CreatePaymentBody;
 
@@ -47,6 +58,8 @@ router.post('/create', authenticate, async (req: Request, res: Response): Promis
 
 // POST /api/payments/create-qr - crear QR de pago in-store
 router.post('/create-qr', authenticate, async (req: Request, res: Response): Promise<void> => {
+  if (!checkMercadoPagoConfig(res)) return;
+
   try {
     const body = req.body as CreateQRBody;
 
@@ -74,6 +87,8 @@ router.post('/create-qr', authenticate, async (req: Request, res: Response): Pro
 
 // GET /api/payments/:id - obtener información de pago
 router.get('/:id', authenticate, async (req: Request, res: Response): Promise<void> => {
+  if (!checkMercadoPagoConfig(res)) return;
+
   try {
     const payment = await mercadoPagoService.getPayment(req.params['id'] as string);
     res.json(payment);
@@ -84,6 +99,8 @@ router.get('/:id', authenticate, async (req: Request, res: Response): Promise<vo
 
 // POST /api/payments/:id/refund - reembolsar pago
 router.post('/:id/refund', authenticate, async (req: Request, res: Response): Promise<void> => {
+  if (!checkMercadoPagoConfig(res)) return;
+
   try {
     const refund = await mercadoPagoService.refundPayment(req.params['id'] as string);
     res.json(refund);
@@ -94,6 +111,8 @@ router.post('/:id/refund', authenticate, async (req: Request, res: Response): Pr
 
 // POST /api/payments/notifications - webhook de Mercado Pago
 router.post('/notifications', async (req: Request, res: Response): Promise<void> => {
+  if (!checkMercadoPagoConfig(res)) return;
+
   try {
     const { type, data } = req.body;
 

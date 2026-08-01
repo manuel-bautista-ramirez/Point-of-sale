@@ -7,9 +7,10 @@ import User from './User';
 import Product from './Product';
 import Customer from './Customer';
 import CashShift from './CashShift';
+import SalePayment from './SalePayment';
 // import Location from './Location';
 
-export type PaymentMethod = 'cash' | 'card' | 'credit';
+export type PaymentMethod = 'cash' | 'card' | 'credit' | 'mixed';
 
 class Sale extends Model<InferAttributes<Sale>, InferCreationAttributes<Sale>> {
   declare id:            CreationOptional<number>;
@@ -37,7 +38,7 @@ Sale.init(
     subtotal:      { type: DataTypes.DECIMAL(10, 2), allowNull: false },
     tax:           { type: DataTypes.DECIMAL(10, 2), defaultValue: 0 },
     total:         { type: DataTypes.DECIMAL(10, 2), allowNull: false },
-    paymentMethod: { type: DataTypes.ENUM('cash', 'card', 'credit'), defaultValue: 'cash', field: 'payment_method' },
+    paymentMethod: { type: DataTypes.ENUM('cash', 'card', 'credit', 'mixed'), defaultValue: 'cash', field: 'payment_method' },
     amountPaid:    { type: DataTypes.DECIMAL(10, 2), defaultValue: 0, field: 'amount_paid' },
     change:        { type: DataTypes.DECIMAL(10, 2), defaultValue: 0 },
     notes:         { type: DataTypes.TEXT, defaultValue: '' },
@@ -83,6 +84,7 @@ Sale.belongsTo(Customer,  { foreignKey: 'customer_id', as: 'customer' });
 Sale.belongsTo(CashShift, { foreignKey: 'shift_id',    as: 'shift' });
 // Sale.belongsTo(Location,  { foreignKey: 'location_id', as: 'location' });
 Sale.hasMany(SaleItem,    { foreignKey: 'sale_id',     as: 'items' });
+Sale.hasMany(SalePayment, { foreignKey: 'sale_id',    as: 'payments' });
 
 SaleItem.belongsTo(Sale,    { foreignKey: 'sale_id' });
 SaleItem.belongsTo(Product, { foreignKey: 'product_id', as: 'product' });

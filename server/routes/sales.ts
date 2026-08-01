@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { sequelize } from '../config/database';
 import { Sale, SaleItem } from '../models/Sale';
+import SalePayment from '../models/SalePayment';
 import Product from '../models/Product';
 import User from '../models/User';
 import Customer from '../models/Customer';
@@ -18,19 +19,22 @@ interface CartItem {
 
 interface CreateSaleBody {
   items:          CartItem[];
-  payment_method: 'cash' | 'card' | 'credit';
+  payment_method: 'cash' | 'card' | 'credit' | 'dollars' | 'voucher' | 'cheque' | 'transfer' | 'mixed';
   amount_paid:    number;
   notes?:         string;
   tax_rate?:      number; // e.g. 0.16 for 16%
   customer_id?:   number;
   promo_code?:    string;
+  exchange_rate?: number;
+  reference?:     string;
+  payments?:      Array<{ type: string; amount: number; exchange_rate?: number; reference?: string }>;
 }
 
 // POST /api/sales — create a new sale
 router.post('/', authenticate, async (req: Request, res: Response): Promise<void> => {
   const transaction = await sequelize.transaction();
   try {
-    const { items, payment_method, amount_paid, notes = '', tax_rate = 0.16, customer_id, promo_code } =
+    const { items, payment_method, amount_paid, notes = '', tax_rate = 0.16, customer_id, promo_code, exchange_rate, reference, payments } =
       req.body as CreateSaleBody;
 
     if (!items || items.length === 0) {
@@ -41,7 +45,10 @@ router.post('/', authenticate, async (req: Request, res: Response): Promise<void
 
     // Verify cashier has an open shift (Corte de caja / turno obligatorio)
     const activeShift = await CashShift.findOne({
-      where: { user_id: req.user!.id, closed_at: null },
+      where: { 
+        user_id: req.user!.id,
+        closedAt: null as any
+      },
     });
     if (!activeShift) {
       res.status(400).json({ error: 'Debes abrir caja antes de registrar ventas' });
@@ -140,6 +147,29 @@ router.post('/', authenticate, async (req: Request, res: Response): Promise<void
       await activeShift.update({ cashSales: Number(activeShift.cashSales) + total }, { transaction });
     } else if (payment_method === 'card') {
       await activeShift.update({ cardSales: Number(activeShift.cardSales) + total }, { transaction });
+    }
+
+    // Create payment records for non-cash payments and mixed payments
+    if (payment_method === 'mixed' && payments && payments.length > 0) {
+      for (const payment of payments) {
+        await SalePayment.create({
+          sale_id: sale.id!,
+          paymentType: payment.type as any,
+          amount: payment.amount,
+          exchangeRate: payment.exchange_rate || null,
+          reference: payment.reference || null,
+          user_id: req.user!.id,
+        }, { transaction });
+      }
+    } else if (payment_method !== 'cash' && payment_method !== 'card' && payment_method !== 'credit') {
+      await SalePayment.create({
+        sale_id: sale.id!,
+        paymentType: payment_method as any,
+        amount: total,
+        exchangeRate: exchange_rate || null,
+        reference: reference || null,
+        user_id: req.user!.id,
+      }, { transaction });
     }
 
     await transaction.commit();

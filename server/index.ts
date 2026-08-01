@@ -22,6 +22,13 @@ import paymentMethodRoutes from './routes/paymentMethods';
 import locationRoutes from './routes/locations';
 import servicePaymentRoutes from './routes/servicePayments';
 import auditRoutes from './routes/audit';
+import customerRoutes from './routes/customers';
+import businessConfigRoutes from './routes/businessConfig';
+import cashDrawerRoutes from './routes/cashDrawer';
+import permissionRoutes from './routes/permissions';
+import scaleRoutes from './routes/scale';
+import syncRoutes from './routes/sync';
+import catalogRoutes from './routes/catalog';
 import { seedAdmin }  from './seeders/adminSeed';
 import { seedPaymentMethods } from './seeders/paymentMethodSeed';
 import { seedCatalog } from './seeders/catalogSeed';
@@ -36,6 +43,8 @@ import PaymentMethod from './models/PaymentMethod';
 import Location from './models/Location';
 import ServicePayment from './models/ServicePayment';
 import AuditLog from './models/AuditLog';
+import SalePayment from './models/SalePayment';
+import BusinessConfig from './models/BusinessConfig';
 
 const app = express();
 
@@ -44,7 +53,8 @@ app.use(cors({
   credentials: true,
 }));
 app.use(cookieParser());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 app.use('/api/auth',       authRoutes);
 app.use('/api/products',   productRoutes);
@@ -63,6 +73,13 @@ app.use('/api/payment-methods', paymentMethodRoutes);
 app.use('/api/locations', locationRoutes);
 app.use('/api/service-payments', servicePaymentRoutes);
 app.use('/api/audit', auditRoutes);
+app.use('/api/customers', customerRoutes);
+app.use('/api/business-config', businessConfigRoutes);
+app.use('/api/cash-drawer', cashDrawerRoutes);
+app.use('/api/permissions', permissionRoutes);
+app.use('/api/scale', scaleRoutes);
+app.use('/api/sync', syncRoutes);
+app.use('/api/catalog', catalogRoutes);
 
 app.get('/', (_req, res) => res.json({ message: '🚀 POS API operando correctamente' }));
 

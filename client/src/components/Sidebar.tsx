@@ -25,6 +25,7 @@ const adminItems = [
   { to: '/locations',  icon: Store,     label: 'Ubicaciones' },
   { to: '/service-payments', icon: Wallet, label: 'Pagos de Servicios' },
   { to: '/audit',      icon: Shield,    label: 'Auditoría' },
+  { to: '/business-config', icon: Settings, label: 'Config. Negocio' },
   { to: '/admin',      icon: Settings, label: 'Administración' },
 ];
 

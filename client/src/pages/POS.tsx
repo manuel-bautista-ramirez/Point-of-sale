@@ -1,8 +1,9 @@
-import { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, useCallback } from 'react';
 import {
-  Search, Plus, Minus, Trash2,
-  ShoppingCart, CreditCard, Banknote, CheckCircle, Tag, X, AlertTriangle, Printer,
+  LayoutDashboard, ShoppingCart, Package,
+  BarChart2, Settings, LogOut, Store, FileText, Tag, Wallet, Mail, RefreshCw, Truck, CreditCard, Shield, Users,
+  Search, Plus, Minus, Trash2, X, DollarSign, Clock, History, Edit2, Layers, Send, Ticket, Banknote,
+  CheckCircle, AlertTriangle, Link, Printer,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useCart } from '../context/CartContext';
@@ -71,8 +72,67 @@ export default function POS() {
   const [bulkModal,    setBulkModal]    = useState<{ product: Product; callback: (qty: number) => void } | null>(null);
   const [bulkQty,      setBulkQty]      = useState('');
   const [bulkByAmount, setBulkByAmount] = useState(false);
+  const [paymentType,  setPaymentType]  = useState<'cash' | 'card' | 'credit' | 'dollars' | 'voucher' | 'cheque' | 'transfer' | 'mixed'>('cash');
+  const [exchangeRate, setExchangeRate] = useState('19.5');
+  const [paymentRef,   setPaymentRef]   = useState('');
+  const [mixedPayments, setMixedPayments] = useState<Array<{ type: string; amount: number; exchangeRate?: number; reference?: string }>>([]);
+  const [businessConfig, setBusinessConfig] = useState<any>(null);
+  const [scaleWeight, setScaleWeight] = useState<number>(0);
+  const [scaleStable, setScaleStable] = useState<boolean>(false);
+  const [scaleConnected, setScaleConnected] = useState<boolean>(false);
 
   const { items, addItem, removeItem, setQty, clear, subtotal, tax, total, count } = useCart();
+
+  // Load business config
+  useEffect(() => {
+    api.get('/business-config').then(({ data }) => setBusinessConfig(data)).catch(() => {});
+  }, []);
+
+  // Sync inventory periodically
+  useEffect(() => {
+    const syncInterval = setInterval(async () => {
+      try {
+        const lastSync = localStorage.getItem('lastSync');
+        const { data } = await api.get('/products/sync', { params: { since: lastSync } });
+        
+        if (data.length > 0) {
+          // Update local products with synced data
+          setProducts(prev => {
+            const updated = [...prev];
+            data.forEach((syncedProduct: Product) => {
+              const idx = updated.findIndex(p => p.id === syncedProduct.id);
+              if (idx >= 0) {
+                updated[idx] = syncedProduct;
+              }
+            });
+            return updated;
+          });
+          localStorage.setItem('lastSync', new Date().toISOString());
+        }
+      } catch (err) {
+        // Silencioso - no interrumpir la operación
+        console.error('Error syncing inventory:', err);
+      }
+    }, 30000); // Sync every 30 seconds
+
+    return () => clearInterval(syncInterval);
+  }, []);
+
+  // Read scale weight periodically
+  useEffect(() => {
+    const scaleInterval = setInterval(async () => {
+      try {
+        const { data } = await api.get('/scale/weight');
+        setScaleWeight(data.weight);
+        setScaleStable(data.stable);
+        setScaleConnected(true);
+      } catch (err) {
+        setScaleConnected(false);
+      }
+    }, 1000); // Read every second
+
+    return () => clearInterval(scaleInterval);
+  }, []);
 
   const fetchDiscounts = useCallback(async (code?: string) => {
     if (items.length === 0) {
@@ -235,6 +295,10 @@ export default function POS() {
       setSelectedCustomer(null);
       // Refresh products stock
       api.get('/products').then(r => setProducts(r.data));
+      // Abrir cajón de dinero si el pago es en efectivo
+      if (selectedMethod.type === 'cash') {
+        openCashDrawer();
+      }
     } catch (err: any) {
       alert(err.response?.data?.error ?? 'Error al procesar venta');
     } finally {
@@ -244,6 +308,15 @@ export default function POS() {
   };
 
   const change = amountPaid ? parseFloat(amountPaid) - effectiveTotal : 0;
+
+  const openCashDrawer = async () => {
+    try {
+      await api.post('/cash-drawer/open');
+    } catch (err: any) {
+      // Silencioso - no interrumpir la venta si falla el cajón
+      console.error('Error al abrir cajón:', err);
+    }
+  };
 
   const handleBulkProduct = (product: Product) => {
     setBulkModal({ product, callback: (qty: number) => {
@@ -290,14 +363,30 @@ export default function POS() {
     const ticketChange = ticket.change ?? 0;
     const ticketPaymentMethod = ticket.payment_method ?? 'N/A';
 
+    const config = businessConfig || {
+      name: 'Mi Negocio',
+      address: '',
+      phone: '',
+      rfc: '',
+      logo: '',
+      ticketWidth: 58,
+      ticketFooter: '¡Gracias por su compra!',
+    };
+
+    const width = config.ticketWidth === 80 ? '80mm' : '58mm';
+
     // Crear elemento oculto para impresión
     const printContent = `
-      <div style="font-family: Arial, sans-serif; width: 80mm; margin: 0; padding: 10px;">
+      <div style="font-family: Arial, sans-serif; width: ${width}; margin: 0; padding: 10px;">
         <div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px;">
-          <h2 style="margin: 0; font-size: 16px;">POS System</h2>
-          <p style="margin: 2px 0; font-size: 12px;">Ticket de Venta</p>
-          <p style="margin: 2px 0; font-size: 12px;">Folio: #${ticketId}</p>
-          <p style="margin: 2px 0; font-size: 12px;">Fecha: ${ticketDate}</p>
+          ${config.logo ? `<img src="${config.logo}" style="max-width: 100px; max-height: 100px; margin-bottom: 8px;" />` : ''}
+          <h2 style="margin: 0; font-size: 16px;">${config.name}</h2>
+          ${config.address ? `<p style="margin: 2px 0; font-size: 11px;">${config.address}</p>` : ''}
+          ${config.phone ? `<p style="margin: 2px 0; font-size: 11px;">Tel: ${config.phone}</p>` : ''}
+          ${config.rfc ? `<p style="margin: 2px 0; font-size: 11px;">RFC: ${config.rfc}</p>` : ''}
+          <p style="margin: 4px 0 0 0; font-size: 11px; border-top: 1px dashed #000; padding-top: 4px;">Ticket de Venta</p>
+          <p style="margin: 2px 0; font-size: 11px;">Folio: #${ticketId}</p>
+          <p style="margin: 2px 0; font-size: 11px;">Fecha: ${ticketDate}</p>
         </div>
         
         <div style="border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 10px;">
@@ -339,9 +428,9 @@ export default function POS() {
           ` : ''}
         </div>
         
-        <div style="text-align: center; padding-top: 8px;">
-          <p style="margin: 4px 0; font-size: 12px;">Método de pago: ${ticketPaymentMethod}</p>
-          <p style="margin: 4px 0; font-size: 12px;">¡Gracias por su compra!</p>
+        <div style="text-align: center; padding-top: 8px; border-top: 1px dashed #000;">
+          <p style="margin: 4px 0; font-size: 11px;">Método de pago: ${ticketPaymentMethod}</p>
+          <p style="margin: 4px 0; font-size: 11px;">${config.ticketFooter}</p>
         </div>
       </div>
     `;
@@ -549,21 +638,66 @@ export default function POS() {
 
             {/* Payment method */}
             <div className="pos-pay-methods">
-              {paymentMethods.map((method) => (
-                <button
-                  key={method.id}
-                  className={`pos-pay-btn ${payMethod === method.id ? 'active' : ''}`}
-                  onClick={() => setPayMethod(method.id)}
-                >
-                  {method.type === 'cash' && <Banknote size={18} />}
-                  {method.type === 'card' && <CreditCard size={18} />}
-                  {(method.type === 'mercado_pago_qr' || method.type === 'mercado_pago_link') && <CreditCard size={18} />}
-                  {method.name}
-                </button>
-              ))}
+              <button
+                className={`pos-pay-btn ${paymentType === 'cash' ? 'active' : ''}`}
+                onClick={() => setPaymentType('cash')}
+              >
+                <Banknote size={18} />
+                Efectivo
+              </button>
+              <button
+                className={`pos-pay-btn ${paymentType === 'card' ? 'active' : ''}`}
+                onClick={() => setPaymentType('card')}
+              >
+                <CreditCard size={18} />
+                Tarjeta
+              </button>
+              <button
+                className={`pos-pay-btn ${paymentType === 'credit' ? 'active' : ''}`}
+                onClick={() => setPaymentType('credit')}
+              >
+                <Clock size={18} />
+                Crédito
+              </button>
+              <button
+                className={`pos-pay-btn ${paymentType === 'dollars' ? 'active' : ''}`}
+                onClick={() => setPaymentType('dollars')}
+              >
+                <DollarSign size={18} />
+                Dólares
+              </button>
+              <button
+                className={`pos-pay-btn ${paymentType === 'voucher' ? 'active' : ''}`}
+                onClick={() => setPaymentType('voucher')}
+              >
+                <Ticket size={18} />
+                Vale
+              </button>
+              <button
+                className={`pos-pay-btn ${paymentType === 'cheque' ? 'active' : ''}`}
+                onClick={() => setPaymentType('cheque')}
+              >
+                <FileText size={18} />
+                Cheque
+              </button>
+              <button
+                className={`pos-pay-btn ${paymentType === 'transfer' ? 'active' : ''}`}
+                onClick={() => setPaymentType('transfer')}
+              >
+                <Send size={18} />
+                Transferencia
+              </button>
+              <button
+                className={`pos-pay-btn ${paymentType === 'mixed' ? 'active' : ''}`}
+                onClick={() => setPaymentType('mixed')}
+              >
+                <Layers size={18} />
+                Mixto
+              </button>
             </div>
 
-            {paymentMethods.find(m => m.id === payMethod)?.type === 'cash' && (
+            {/* Additional payment fields */}
+            {paymentType === 'cash' && (
               <div className="input-group mt-4">
                 <label className="input-label">Monto recibido</label>
                 <input
@@ -578,6 +712,88 @@ export default function POS() {
                     Cambio: {fmt(change)}
                   </p>
                 )}
+              </div>
+            )}
+
+            {paymentType === 'dollars' && (
+              <div className="input-group mt-4">
+                <label className="input-label">Tipo de cambio</label>
+                <input
+                  className="input"
+                  type="number"
+                  step="0.01"
+                  value={exchangeRate}
+                  onChange={e => setExchangeRate(e.target.value)}
+                  placeholder="19.50"
+                />
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                  Equivale a: {fmt(effectiveTotal / parseFloat(exchangeRate || '1'))} USD
+                </p>
+              </div>
+            )}
+
+            {(paymentType === 'cheque' || paymentType === 'transfer') && (
+              <div className="input-group mt-4">
+                <label className="input-label">Referencia</label>
+                <input
+                  className="input"
+                  value={paymentRef}
+                  onChange={e => setPaymentRef(e.target.value)}
+                  placeholder="Número de cheque / referencia bancaria"
+                />
+              </div>
+            )}
+
+            {paymentType === 'mixed' && (
+              <div className="pos-mixed-payments mt-4">
+                <p style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 8 }}>Pagos parciales</p>
+                {mixedPayments.map((p, idx) => (
+                  <div key={idx} className="pos-mixed-payment-row">
+                    <span>{p.type}</span>
+                    <input
+                      className="input"
+                      type="number"
+                      step="0.01"
+                      value={p.amount}
+                      onChange={e => {
+                        const newPayments = [...mixedPayments];
+                        newPayments[idx].amount = parseFloat(e.target.value) || 0;
+                        setMixedPayments(newPayments);
+                      }}
+                      style={{ width: 100 }}
+                    />
+                    <button onClick={() => setMixedPayments(mixedPayments.filter((_, i) => i !== idx))}>
+                      <X size={14} />
+                    </button>
+                  </div>
+                ))}
+                <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                  <select
+                    className="input"
+                    style={{ flex: 1 }}
+                    value=""
+                    onChange={e => {
+                      if (!e.target.value) return;
+                      setMixedPayments([...mixedPayments, { type: e.target.value, amount: 0 }]);
+                      e.target.value = '';
+                    }}
+                  >
+                    <option value="">Agregar pago...</option>
+                    <option value="cash">Efectivo</option>
+                    <option value="card">Tarjeta</option>
+                    <option value="dollars">Dólares</option>
+                  </select>
+                </div>
+                <div style={{ marginTop: 8, padding: 8, background: 'var(--bg-secondary)', borderRadius: 4 }}>
+                  <p style={{ fontSize: '0.85rem' }}>
+                    Total pagado: <strong>{fmt(mixedPayments.reduce((sum, p) => sum + p.amount, 0))}</strong> / {fmt(effectiveTotal)}
+                  </p>
+                  {mixedPayments.reduce((sum, p) => sum + p.amount, 0) >= effectiveTotal && (
+                    <p style={{ color: 'var(--success)', fontSize: '.85rem', marginTop: 4 }}>
+                      ✓ Pago completo
+                    </p>
+                  )}
+                </div>
               </div>
             )}
 
@@ -627,6 +843,92 @@ export default function POS() {
                 style={{ flex: 1, justifyContent: 'center' }}
                 onClick={() => { setSuccess(false); setTicket(null); setAmountPaid(''); }}
               >No imprimir</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Bulk Product Modal ── */}
+      {bulkModal && (
+        <div className="modal-overlay" onClick={() => setBulkModal(null)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <h2 className="modal-title">Producto a Granel</h2>
+            <p className="page-subtitle mb-6">{bulkModal.product.name}</p>
+            
+            <div className="bulk-input-mode mb-4">
+              <button 
+                className={`btn btn-sm ${!bulkByAmount ? 'btn-primary' : 'btn-ghost'}`}
+                onClick={() => setBulkByAmount(false)}
+              >
+                Por cantidad ({bulkModal.product.unit})
+              </button>
+              <button 
+                className={`btn btn-sm ${bulkByAmount ? 'btn-primary' : 'btn-ghost'}`}
+                onClick={() => setBulkByAmount(true)}
+              >
+                Por monto ($)
+              </button>
+            </div>
+
+            <div className="input-group mb-6">
+              <label className="input-label">
+                {bulkByAmount ? 'Monto deseado' : `Cantidad (${bulkModal.product.unit})`}
+              </label>
+              <input 
+                className="input" 
+                type="number" 
+                step={bulkByAmount ? '0.01' : '0.01'}
+                value={bulkQty} 
+                onChange={e => setBulkQty(e.target.value)} 
+                placeholder={bulkByAmount ? '0.00' : '0.00'}
+              />
+              {!bulkByAmount && (
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                  Precio: {fmt(bulkModal.product.price)} / {bulkModal.product.unit}
+                </p>
+              )}
+              {bulkByAmount && bulkQty && (
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                  Equivale a: {(parseFloat(bulkQty) / bulkModal.product.price).toFixed(3)} {bulkModal.product.unit}
+                </p>
+              )}
+            </div>
+
+            {/* Scale integration */}
+            {!bulkByAmount && (
+              <div className="input-group mb-6">
+                <label className="input-label">Báscula Electrónica</label>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <div style={{ flex: 1, padding: 12, background: 'var(--bg-secondary)', borderRadius: 8, textAlign: 'center' }}>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 600 }}>
+                      {scaleWeight.toFixed(3)} kg
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: scaleStable ? 'var(--success)' : 'var(--warning)' }}>
+                      {scaleStable ? '✓ Estable' : '⏳ Leyendo...'}
+                    </div>
+                  </div>
+                  <button 
+                    className="btn btn-secondary" 
+                    onClick={() => setBulkQty(scaleWeight.toFixed(3))}
+                    disabled={!scaleStable}
+                    title="Usar peso de la báscula"
+                  >
+                    Usar peso
+                  </button>
+                </div>
+                {!scaleConnected && (
+                  <p style={{ fontSize: '0.8rem', color: 'var(--danger)', marginTop: 4 }}>
+                    Báscula no conectada
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="flex gap-3">
+              <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setBulkModal(null)}>Cancelar</button>
+              <button className="btn btn-primary" style={{ flex: 2, justifyContent: 'center' }} onClick={handleBulkConfirm}>
+                Agregar al carrito
+              </button>
             </div>
           </div>
         </div>

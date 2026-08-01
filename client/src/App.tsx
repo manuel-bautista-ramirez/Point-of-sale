@@ -19,6 +19,7 @@ import Locations from './pages/Locations';
 import ServicePayments from './pages/ServicePayments';
 import AuditLogs from './pages/AuditLogs';
 import Customers from './pages/Customers';
+import BusinessConfig from './pages/BusinessConfig';
 import { useMemo } from 'react';
 
 function PrivateLayout() {
@@ -52,6 +53,7 @@ function PrivateLayout() {
           <Route path="/service-payments" element={<ServicePayments />} />
           <Route path="/audit" element={<AuditLogs />} />
           <Route path="/customers" element={<Customers />} />
+          <Route path="/business-config" element={<BusinessConfig />} />
           <Route path="/admin"      element={<Admin />} />
           <Route path="*"          element={<Navigate to="/dashboard" replace />} />
         </Routes>

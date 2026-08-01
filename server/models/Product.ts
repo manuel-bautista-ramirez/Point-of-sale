@@ -18,8 +18,8 @@ class Product extends Model<InferAttributes<Product>, InferCreationAttributes<Pr
   declare category_id: ForeignKey<Category['id']> | null;
   declare location_id: ForeignKey<Location['id']> | null;
   declare active:      CreationOptional<boolean>;
-  declare isBulk:      CreationOptional<boolean>;
-  declare unit:        CreationOptional<string>;
+  declare isBulk:      CreationOptional<boolean | null>;
+  declare unit:        CreationOptional<string | null>;
   declare createdAt:   CreationOptional<Date>;
   declare updatedAt:   CreationOptional<Date>;
 }

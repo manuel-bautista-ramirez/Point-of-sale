@@ -65,7 +65,8 @@ export default function Customers() {
     setSaving(true);
     try {
       const payload = { 
-        ...form, 
+        name: form.name,
+        phone: form.phone || null,
         creditLimit: parseFloat(form.creditLimit) || 0 
       };
       if (editing) await api.put(`/customers/${editing.id}`, payload);

@@ -33,9 +33,11 @@ router.get('/:id', authenticate, async (req: Request, res: Response): Promise<vo
 // POST /api/customers
 router.post('/', authenticate, async (req: Request, res: Response): Promise<void> => {
   try {
+    console.log('POST /api/customers - Body:', req.body);
     const customer = await Customer.create(req.body);
     res.status(201).json(customer);
   } catch (err: any) {
+    console.error('Error creando cliente:', err);
     res.status(400).json({ error: err.message });
   }
 });
