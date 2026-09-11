@@ -97,9 +97,16 @@ export default function Dashboard() {
   return (
     <div className="page-area">
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="page-title">Dashboard</h1>
-        <p className="page-subtitle">Bienvenido, {user?.name} 👋</p>
+      <div className="dashboard-header mb-6">
+        <div>
+          <span className="dashboard-badge">Operación del día</span>
+          <h1 className="page-title">Dashboard</h1>
+          <p className="page-subtitle">Bienvenido, {user?.name} 👋</p>
+        </div>
+        <div className="dashboard-header-pill">
+          <span className="dashboard-pill-dot" />
+          Sistema activo
+        </div>
       </div>
 
       {/* Stat Cards */}

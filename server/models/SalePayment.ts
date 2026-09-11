@@ -27,9 +27,9 @@ SalePayment.init(
     exchangeRate:  { type: DataTypes.DECIMAL(10, 4), allowNull: true, field: 'exchange_rate' },
     reference:     { type: DataTypes.STRING(100), allowNull: true },
     user_id:       { type: DataTypes.INTEGER, allowNull: true },
-    createdAt:     DataTypes.DATE,
+    createdAt:     { type: DataTypes.DATE, field: 'created_at' },
   },
-  { sequelize, tableName: 'sale_payments', timestamps: true }
+  { sequelize, tableName: 'sale_payments', timestamps: false }
 );
 
 SalePayment.belongsTo(User, { foreignKey: 'user_id', as: 'user' });

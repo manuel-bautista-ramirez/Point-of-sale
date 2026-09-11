@@ -8,7 +8,7 @@ import Product from './Product';
 import Customer from './Customer';
 import CashShift from './CashShift';
 import SalePayment from './SalePayment';
-// import Location from './Location';
+import Location from './Location';
 
 export type PaymentMethod = 'cash' | 'card' | 'credit' | 'mixed';
 
@@ -22,12 +22,13 @@ class Sale extends Model<InferAttributes<Sale>, InferCreationAttributes<Sale>> {
   declare change:        CreationOptional<number>;
   declare notes:         CreationOptional<string>;
   declare discount:      CreationOptional<number>;
-  declare promoCode:     CreationOptional<string>;
+  declare promoCode:     CreationOptional<string | null>;
   declare promotion_id:  CreationOptional<number | null>;
   declare user_id:       ForeignKey<User['id']> | null;
   declare customer_id:   ForeignKey<Customer['id']> | null;
   declare shift_id:      ForeignKey<CashShift['id']> | null;
   declare location_id:   ForeignKey<Location['id']> | null;
+  declare items?:        SaleItem[];
   declare createdAt:     CreationOptional<Date>;
   declare updatedAt:     CreationOptional<Date>;
 }
@@ -82,7 +83,7 @@ SaleItem.init(
 Sale.belongsTo(User,      { foreignKey: 'user_id',     as: 'user' });
 Sale.belongsTo(Customer,  { foreignKey: 'customer_id', as: 'customer' });
 Sale.belongsTo(CashShift, { foreignKey: 'shift_id',    as: 'shift' });
-// Sale.belongsTo(Location,  { foreignKey: 'location_id', as: 'location' });
+Sale.belongsTo(Location,  { foreignKey: 'location_id', as: 'location' });
 Sale.hasMany(SaleItem,    { foreignKey: 'sale_id',     as: 'items' });
 Sale.hasMany(SalePayment, { foreignKey: 'sale_id',    as: 'payments' });
 

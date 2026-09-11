@@ -133,8 +133,8 @@ router.post('/', authenticate, requireAdmin, async (req: Request, res: Response)
 
 router.get('/:id/xml', authenticate, async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const invoice = await Invoice.findByPk(id);
+    const idParam = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const invoice = await Invoice.findByPk(idParam);
 
     if (!invoice) {
       return res.status(404).json({ error: 'Invoice not found' });
@@ -153,8 +153,8 @@ router.get('/:id/xml', authenticate, async (req: Request, res: Response) => {
 
 router.delete('/:id', authenticate, requireAdmin, async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const invoice = await Invoice.findByPk(id);
+    const idParam = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const invoice = await Invoice.findByPk(idParam);
 
     if (!invoice) {
       return res.status(404).json({ error: 'Invoice not found' });

@@ -18,12 +18,12 @@ class Promotion extends Model<InferAttributes<Promotion>, InferCreationAttribute
   declare discountValue: number;
   declare product_id:    ForeignKey<Product['id']> | null;
   declare category_id:   ForeignKey<Category['id']> | null;
-  declare minQuantity:   CreationOptional<number>;
-  declare promoCode:     CreationOptional<string>;
-  declare startDate:     CreationOptional<Date>;
-  declare endDate:       CreationOptional<Date>;
+  declare minQuantity:   CreationOptional<number | null>;
+  declare promoCode:     CreationOptional<string | null>;
+  declare startDate:     CreationOptional<Date | null>;
+  declare endDate:       CreationOptional<Date | null>;
   declare active:        CreationOptional<boolean>;
-  declare maxUses:       CreationOptional<number>;
+  declare maxUses:       CreationOptional<number | null>;
   declare usedCount:     CreationOptional<number>;
   declare createdAt:     CreationOptional<Date>;
   declare updatedAt:     CreationOptional<Date>;

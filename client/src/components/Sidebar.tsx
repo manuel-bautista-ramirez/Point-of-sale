@@ -42,8 +42,8 @@ export default function Sidebar() {
   return (
     <>
       {/* Mobile menu button */}
-      <button 
-        className="mobile-menu-btn" 
+      <button
+        className="mobile-menu-btn"
         onClick={toggleSidebar}
         style={{
           position: 'fixed',
@@ -64,7 +64,7 @@ export default function Sidebar() {
       </button>
 
       {/* Overlay */}
-      <div 
+      <div
         className={`sidebar-overlay ${isOpen ? 'open' : ''}`}
         onClick={closeSidebar}
       />
@@ -73,15 +73,18 @@ export default function Sidebar() {
         {/* Logo */}
         <div className="sidebar-logo">
           <div className="sidebar-logo-icon"><Store size={20} /></div>
-          <span className="sidebar-logo-text">POS System</span>
+          <div className="sidebar-brand-wrap">
+            <span className="sidebar-logo-text">Eleventa</span>
+            <span className="sidebar-brand-tag">POS</span>
+          </div>
         </div>
 
         {/* Nav */}
         <nav className="sidebar-nav">
           {navItems.map(({ to, icon: Icon, label }) => (
-            <NavLink 
-              key={to} 
-              to={to} 
+            <NavLink
+              key={to}
+              to={to}
               className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
               onClick={closeSidebar}
             >
@@ -94,9 +97,9 @@ export default function Sidebar() {
             <>
               <div className="sidebar-divider" />
               {adminItems.map(({ to, icon: Icon, label }) => (
-                <NavLink 
-                  key={to} 
-                  to={to} 
+                <NavLink
+                  key={to}
+                  to={to}
                   className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
                   onClick={closeSidebar}
                 >

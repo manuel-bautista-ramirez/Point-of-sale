@@ -1,7 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { authenticate } from '../middleware/auth';
 import { sequelize } from '../config/database';
-import { Sale } from '../models/Sale';
+import { Sale, SaleItem } from '../models/Sale';
+import SalePayment from '../models/SalePayment';
 import Product from '../models/Product';
 import Customer from '../models/Customer';
 import { Op } from 'sequelize';
@@ -19,7 +20,12 @@ router.post('/push', authenticate, async (req: Request, res: Response): Promise<
       where: {
         createdAt: { [Op.gte]: sinceDate },
       },
-      include: ['items', 'payments', 'customer'],
+      include: [
+        { model: SaleItem, as: 'items' },
+        { model: SalePayment, as: 'payments' },
+        { model: Customer, as: 'customer' },
+      ],
+      order: [['createdAt', 'DESC']],
     });
 
     // Obtener cambios de productos
@@ -56,10 +62,10 @@ router.post('/push', authenticate, async (req: Request, res: Response): Promise<
 // POST /api/sync/pull - recibir cambios de la nube
 router.post('/pull', authenticate, async (req: Request, res: Response): Promise<void> => {
   const transaction = await sequelize.transaction();
-  
+
   try {
     const { data } = req.body;
-    
+
     if (!data) {
       await transaction.commit();
       res.json({ message: 'No hay datos para sincronizar' });

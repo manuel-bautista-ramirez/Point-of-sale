@@ -1,5 +1,6 @@
 import { DataTypes, Model, } from 'sequelize';
 import { sequelize } from '../config/database';
+import Location from './Location';
 class User extends Model {
 }
 User.init({
@@ -9,7 +10,9 @@ User.init({
     password: { type: DataTypes.STRING(255), allowNull: false },
     role: { type: DataTypes.ENUM('admin', 'cajero'), defaultValue: 'cajero' },
     active: { type: DataTypes.BOOLEAN, defaultValue: true },
+    location_id: { type: DataTypes.INTEGER, allowNull: true },
     createdAt: DataTypes.DATE,
     updatedAt: DataTypes.DATE,
 }, { sequelize, tableName: 'users', timestamps: true });
+User.belongsTo(Location, { foreignKey: 'location_id', as: 'location' });
 export default User;

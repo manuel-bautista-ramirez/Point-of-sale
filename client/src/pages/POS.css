@@ -164,31 +164,42 @@
 .pos-totals { margin-bottom: 16px; }
 .pos-total-row {
   display: flex; justify-content: space-between;
+  align-items: center;
   padding: 7px 0;
   font-size: .875rem;
   color: var(--text-secondary);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
 }
 .pos-total-row.total {
-  font-size: 1.05rem; font-weight: 700;
+  font-size: 1.08rem; font-weight: 800;
   color: var(--text-primary);
   border-bottom: none;
+  padding-top: 12px;
 }
 
 /* Payment */
-.pos-pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pos-pay-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .pos-pay-btn {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 12px;
-  border-radius: var(--radius-md);
-  font-size: .875rem; font-weight: 500;
-  background: var(--bg-elevated);
-  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: .875rem; font-weight: 600;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,255,255,0.08);
   color: var(--text-secondary);
   transition: all var(--transition);
 }
-.pos-pay-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
-.pos-pay-btn.active { border-color: var(--accent); color: var(--accent-light); background: var(--accent-glow); }
+.pos-pay-btn:hover {
+  background: rgba(255,255,255,0.03);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+.pos-pay-btn.active {
+  border-color: rgba(99,102,241,0.45);
+  color: var(--accent-light);
+  background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(99,102,241,0.08));
+  box-shadow: inset 0 0 0 1px rgba(99,102,241,0.08);
+}
 
 /* Ticket */
 .pos-ticket { text-align: center; }
@@ -315,9 +326,11 @@
 }
 
 .pos-ticket-simple {
-  max-width: 400px;
+  max-width: 420px;
   text-align: center;
-  padding: 30px;
+  padding: 30px 28px;
+  background: linear-gradient(180deg, rgba(18,20,31,0.98), rgba(17,18,27,0.96));
+  border: 1px solid rgba(255,255,255,0.08);
 }
 
 .pos-ticket-simple .pos-ticket-icon {
@@ -330,6 +343,12 @@
 
 .pos-ticket-simple p {
   font-size: 0.95rem;
+}
+
+.pos-ticket-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
 }
 
 /* Ticket Styles (mantenidos para impresión) */
@@ -436,22 +455,16 @@
   color: var(--text-secondary);
 }
 
-.pos-ticket-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-}
-
 /* Print Styles */
 @media print {
   body * {
     visibility: hidden;
   }
-  
+
   #ticket-print, #ticket-print * {
     visibility: visible;
   }
-  
+
   #ticket-print {
     position: absolute;
     left: 0;
@@ -461,32 +474,32 @@
     padding: 20px;
     border: none;
   }
-  
+
   .pos-ticket-details {
     border: none;
     max-height: none;
     overflow: visible;
   }
-  
+
   .pos-ticket-icon,
   .pos-ticket-actions,
   .modal-title {
     display: none;
   }
-  
+
   .ticket-header {
     border-bottom: 2px solid #000;
   }
-  
+
   .ticket-items,
   .ticket-totals {
     border-bottom: 1px solid #000;
   }
-  
+
   .ticket-item {
     border-bottom: 1px solid #ccc;
   }
-  
+
   @page {
     margin: 0;
     size: 80mm auto;
@@ -500,17 +513,17 @@
   .pos-layout {
     grid-template-columns: 1fr 300px;
   }
-  
+
   .pos-products { padding: 16px; }
   .pos-cart { padding: 16px; }
-  
+
   .pos-grid {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 10px;
   }
-  
+
   .pos-product-card { padding: 12px 10px; }
-  
+
   .pos-pay-methods { gap: 8px; }
   .pos-pay-btn { padding: 10px; font-size: 0.8rem; }
 }
@@ -521,52 +534,52 @@
     grid-template-columns: 1fr;
     grid-template-rows: 1fr auto;
   }
-  
+
   .pos-products {
     border-right: none;
     border-bottom: 1px solid var(--border);
     padding: 12px;
   }
-  
+
   .pos-cart {
     padding: 12px;
     max-height: 50vh;
     border-top: 1px solid var(--border);
   }
-  
+
   .pos-search-bar { flex-direction: column; gap: 8px; }
-  
+
   .pos-cats { gap: 6px; }
   .pos-cat-btn { padding: 4px 12px; font-size: 0.72rem; }
-  
+
   .pos-grid {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
     gap: 8px;
   }
-  
+
   .pos-product-card { padding: 10px 8px; }
   .pos-product-name { font-size: 0.8rem; }
   .pos-product-price { font-size: 0.9rem; }
-  
+
   .pos-cart-header { font-size: 0.9rem; margin-bottom: 12px; }
-  
+
   .pos-cart-item { padding: 8px 0; }
   .pos-cart-item-name { font-size: 0.78rem; }
   .pos-cart-item-price { font-size: 0.68rem; }
-  
+
   .qty-btn { width: 22px; height: 22px; }
-  
+
   .pos-total-row { font-size: 0.8rem; padding: 6px 0; }
   .pos-total-row.total { font-size: 0.95rem; }
-  
+
   .pos-pay-methods { grid-template-columns: 1fr; gap: 8px; }
   .pos-pay-btn { padding: 10px; }
-  
+
   .pos-promo-section { padding: 8px 0; }
   .pos-promo-input .input { font-size: 0.75rem; padding: 5px 8px; }
-  
+
   .pos-customer-section { padding: 8px; }
-  
+
   .pos-ticket-details { padding: 16px; margin: 12px 0; }
   .ticket-header h3 { font-size: 1rem; }
   .ticket-header p { font-size: 0.75rem; }
@@ -579,44 +592,44 @@
 /* Mobile landscape (480px - 599px) */
 @media (max-width: 599px) {
   .pos-outer { height: auto; min-height: 100vh; }
-  
+
   .pos-layout {
     display: flex;
     flex-direction: column;
   }
-  
+
   .pos-products { padding: 10px; }
   .pos-cart { padding: 10px; max-height: none; }
-  
+
   .pos-grid {
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 6px;
   }
-  
+
   .pos-product-card { padding: 8px 6px; gap: 4px; }
   .pos-product-cat { font-size: 0.65rem; padding: 1px 6px; }
   .pos-product-name { font-size: 0.75rem; }
   .pos-product-price { font-size: 0.85rem; }
   .pos-product-stock { font-size: 0.68rem; }
-  
+
   .pos-cart-header { font-size: 0.85rem; }
   .pos-cart-count { font-size: 0.68rem; padding: 0.5px 6px; }
-  
+
   .pos-cart-item { gap: 8px; }
   .pos-cart-item-name { font-size: 0.75rem; }
   .pos-cart-item-price { font-size: 0.65rem; }
-  
+
   .qty-btn { width: 20px; height: 20px; }
-  
+
   .pos-total-row { font-size: 0.75rem; padding: 5px 0; }
   .pos-total-row.total { font-size: 0.9rem; }
-  
+
   .pos-pay-btn { padding: 8px; font-size: 0.75rem; }
-  
+
   .pos-promo-applied { font-size: 0.75rem; padding: 5px 8px; }
-  
+
   .pos-shift-banner { padding: 8px 12px; font-size: 0.75rem; }
-  
+
   .pos-ticket-details { padding: 12px; margin: 10px 0; }
   .ticket-header h3 { font-size: 0.9rem; }
   .ticket-header p { font-size: 0.7rem; }
@@ -631,38 +644,38 @@
 @media (max-width: 479px) {
   .pos-products { padding: 8px; }
   .pos-cart { padding: 8px; }
-  
+
   .pos-grid {
     grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
     gap: 5px;
   }
-  
+
   .pos-product-card { padding: 6px 5px; }
   .pos-product-name { font-size: 0.7rem; }
   .pos-product-price { font-size: 0.8rem; }
   .pos-product-stock { font-size: 0.65rem; }
-  
+
   .pos-cat-btn { padding: 3px 10px; font-size: 0.68rem; }
-  
+
   .pos-cart-header { font-size: 0.8rem; }
-  
+
   .pos-cart-item { padding: 6px 0; gap: 6px; }
   .pos-cart-item-name { font-size: 0.7rem; }
   .pos-cart-item-price { font-size: 0.62rem; }
-  
+
   .qty-btn { width: 18px; height: 18px; font-size: 0.75rem; }
-  
+
   .pos-cart-item-total p { font-size: 0.8rem; }
-  
+
   .pos-total-row { font-size: 0.7rem; padding: 4px 0; }
   .pos-total-row.total { font-size: 0.85rem; }
-  
+
   .pos-pay-btn { padding: 6px; font-size: 0.7rem; }
-  
+
   .pos-promo-applied { font-size: 0.7rem; padding: 4px 6px; }
-  
+
   .pos-shift-banner { padding: 6px 10px; font-size: 0.7rem; }
-  
+
   .pos-ticket-details { padding: 10px; margin: 8px 0; }
   .ticket-header h3 { font-size: 0.85rem; }
   .ticket-header p { font-size: 0.65rem; }
@@ -671,7 +684,7 @@
   .ticket-total-row { font-size: 0.75rem; }
   .ticket-total-row.total { font-size: 0.9rem; }
   .ticket-footer p { font-size: 0.7rem; }
-  
+
   .pos-ticket-actions { flex-direction: column; gap: 8px; }
   .pos-ticket-actions .btn { width: 100%; }
 }

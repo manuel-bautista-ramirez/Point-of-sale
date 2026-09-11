@@ -45,7 +45,7 @@ router.post('/', authenticate, async (req: Request, res: Response): Promise<void
 
     // Verify cashier has an open shift (Corte de caja / turno obligatorio)
     const activeShift = await CashShift.findOne({
-      where: { 
+      where: {
         user_id: req.user!.id,
         closedAt: null as any
       },
@@ -117,9 +117,9 @@ router.post('/', authenticate, async (req: Request, res: Response): Promise<void
         tax,
         total,
         discount,
-        promoCode: discountResult.promoCode ?? null,
+        promoCode: discountResult.promoCode ?? undefined,
         promotion_id: discountResult.promotion_id,
-        paymentMethod: payment_method,
+        paymentMethod: payment_method as any,
         amountPaid: payment_method === 'credit' ? 0 : amount_paid,
         change,
         notes,

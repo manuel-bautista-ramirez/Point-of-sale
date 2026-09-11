@@ -123,10 +123,10 @@ router.post('/send', authenticate, requireAdmin, async (req: Request, res: Respo
     const totalRevenue = sales.reduce((sum, sale) => sum + Number(sale.total), 0);
 
     const productQuantities = new Map<string, number>();
-    sales.forEach(sale => {
-      sale.items.forEach(item => {
+    sales.forEach((sale: any) => {
+      (sale.items || []).forEach((item: any) => {
         const name = item.product?.name || 'Producto desconocido';
-        productQuantities.set(name, (productQuantities.get(name) || 0) + item.quantity);
+        productQuantities.set(name, (productQuantities.get(name) || 0) + Number(item.quantity || 0));
       });
     });
 

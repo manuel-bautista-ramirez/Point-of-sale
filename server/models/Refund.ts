@@ -14,6 +14,7 @@ class Refund extends Model<InferAttributes<Refund>, InferCreationAttributes<Refu
   declare sale_id:         ForeignKey<Sale['id']>;
   declare user_id:         ForeignKey<User['id']>;
   declare reason:          RefundReason;
+  declare reasonDetails:   CreationOptional<string | null>;
   declare status:          CreationOptional<RefundStatus>;
   declare refundAmount:    number;
   declare refundMethod:    CreationOptional<'cash' | 'card' | 'store_credit'>;
@@ -31,6 +32,7 @@ Refund.init(
     sale_id:         { type: DataTypes.INTEGER, allowNull: false },
     user_id:         { type: DataTypes.INTEGER, allowNull: false },
     reason:          { type: DataTypes.STRING(50), allowNull: false },
+    reasonDetails:   { type: DataTypes.TEXT, allowNull: true },
     status:          { type: DataTypes.STRING(20), defaultValue: 'pending' },
     refundAmount:    { type: DataTypes.DECIMAL(10, 2), allowNull: false },
     refundMethod:    { type: DataTypes.STRING(20), allowNull: true },
@@ -41,9 +43,9 @@ Refund.init(
     createdAt:       { type: DataTypes.DATE, defaultValue: DataTypes.NOW },
     updatedAt:       { type: DataTypes.DATE, defaultValue: DataTypes.NOW },
   },
-  { 
-    sequelize, 
-    tableName: 'refunds', 
+  {
+    sequelize,
+    tableName: 'refunds',
     timestamps: false,
     indexes: [
       { fields: ['sale_id'] },

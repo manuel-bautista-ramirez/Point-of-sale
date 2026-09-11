@@ -22,7 +22,13 @@ router.post('/login', async (req, res) => {
             return;
         }
         const token = jwt.sign({ id: user.id, name: user.name, email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: (process.env.JWT_EXPIRES_IN ?? '24h') });
-        res.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 24 * 60 * 60 * 1000, // 24 horas
+        });
+        res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
     }
     catch (err) {
         res.status(500).json({ error: err.message });
@@ -30,7 +36,7 @@ router.post('/login', async (req, res) => {
 });
 // GET /api/auth/me
 router.get('/me', (req, res) => {
-    const token = req.headers['authorization']?.split(' ')[1];
+    const token = req.cookies?.token || req.headers['authorization']?.split(' ')[1];
     if (!token) {
         res.status(401).json({ error: 'No autorizado' });
         return;
@@ -42,5 +48,10 @@ router.get('/me', (req, res) => {
     catch {
         res.status(403).json({ error: 'Token inválido' });
     }
+});
+// POST /api/auth/logout
+router.post('/logout', (req, res) => {
+    res.clearCookie('token');
+    res.json({ message: 'Sesión cerrada' });
 });
 export default router;

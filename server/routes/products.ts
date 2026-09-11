@@ -7,10 +7,14 @@ import multer from 'multer';
 import xlsx from 'xlsx';
 import { Op } from 'sequelize';
 
+interface MulterRequest extends Request {
+  file?: Express.Multer.File;
+}
+
 const router = Router();
 
 // Configuración de multer para subida de archivos
-const upload = multer({ 
+const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 } // 5MB
 });
@@ -86,7 +90,7 @@ router.delete('/:id', authenticate, requireAdmin, async (req: Request, res: Resp
 });
 
 // POST /api/products/import  (admin only — import products from Excel)
-router.post('/import', authenticate, requireAdmin, upload.single('file'), async (req: Request, res: Response): Promise<void> => {
+router.post('/import', authenticate, requireAdmin, upload.single('file'), async (req: MulterRequest, res: Response): Promise<void> => {
   try {
     if (!req.file) {
       res.status(400).json({ error: 'No se proporcionó ningún archivo' });
@@ -138,7 +142,7 @@ router.get('/sync', authenticate, async (req: Request, res: Response): Promise<v
   try {
     const since = req.query.since as string;
     const where: Record<string, any> = { active: true };
-    
+
     if (since) {
       where['updatedAt'] = { [Op.gte]: new Date(since) };
     }

@@ -16,6 +16,7 @@ class Product extends Model<InferAttributes<Product>, InferCreationAttributes<Pr
   declare barcode:     CreationOptional<string>;
   declare description: CreationOptional<string>;
   declare category_id: ForeignKey<Category['id']> | null;
+  declare category?:   Category;
   declare location_id: ForeignKey<Location['id']> | null;
   declare active:      CreationOptional<boolean>;
   declare isBulk:      CreationOptional<boolean | null>;

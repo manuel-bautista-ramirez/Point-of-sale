@@ -342,7 +342,16 @@ router.get('/export', authenticate, async (req: Request, res: Response): Promise
         ['Producto', 'Categoría', 'Stock', 'Stock Mín.', 'Precio', 'Costo', 'Valor Inventario', 'Estado'],
         ...inv.map(p => {
           const status = p.stock === 0 ? 'Sin stock' : p.stock <= p.minStock ? 'Bajo' : 'OK';
-          return [p.name, p.category?.name ?? '—', p.stock, p.minStock, p.price, p.cost, p.stock * Number(p.price), status];
+          return [
+            String(p.name),
+            p.category?.name ?? '—',
+            String(p.stock),
+            String(p.minStock ?? 0),
+            String(p.price),
+            String(p.cost ?? 0),
+            String(p.stock * Number(p.price)),
+            status,
+          ] as string[];
         }),
       ]);
     } else if (type === 'cashiers') {

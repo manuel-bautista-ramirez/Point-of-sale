@@ -1,14 +1,16 @@
 import { sequelize } from '../config/database';
 
+import { DataTypes } from 'sequelize';
+
 export async function up() {
   await sequelize.getQueryInterface().addColumn('products', 'is_bulk', {
-    type: sequelize.Sequelize.BOOLEAN,
+    type: DataTypes.BOOLEAN,
     defaultValue: false,
     allowNull: false,
   });
-  
+
   await sequelize.getQueryInterface().addColumn('products', 'unit', {
-    type: sequelize.Sequelize.STRING(20),
+    type: DataTypes.STRING(20),
     defaultValue: 'pieza',
     allowNull: false,
   });
